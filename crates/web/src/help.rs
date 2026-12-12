@@ -149,6 +149,14 @@ pub fn Help() -> impl IntoView {
                     " boş bir tasarımla yeni bir deneme açar."
                 </li>
                 <li>
+                    "Başlıktaki "
+                    <strong>"Süre"</strong>
+                    " bu denemede ne kadar çalıştığını gösterir. Vaka çözülünce durur ve özette "
+                    "yazar; geri alma onu etkilemez, yeniden başlatma sıfırlar. Başka bir ekrana "
+                    "geçince durur, döndüğünde kaldığı yerden devam eder. Robot çözdüğünde süre "
+                    "geçerli sayılmaz. Ayarlar'dan gizleyebilirsin."
+                </li>
+                <li>
                     "İlerlemen bu bilgisayarda kendiliğinden kaydedilir. Başka bir bölüme geçmek ya da "
                     "uygulamayı kapatmak hiçbir hamleyi silmez; "
                     <strong>"Devam et"</strong>

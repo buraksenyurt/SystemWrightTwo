@@ -48,10 +48,13 @@ export async function launch() {
 /**
  * Opens the app and waits until the editor is ready. The game must work
  * offline (it ships as a desktop app): any request that leaves the
- * app's own origin is blocked and reported as a problem.
+ * app's own origin is blocked and reported as a problem. With `clock`,
+ * the page gets Playwright's fake clock: time still flows, and
+ * `page.clock.fastForward` jumps it ahead.
  */
-export async function openApp(browser, url, { enter = true } = {}) {
+export async function openApp(browser, url, { enter = true, clock = false } = {}) {
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+  if (clock) await page.clock.install();
   page.problems = [];
   page.on('pageerror', (error) => page.problems.push(error.message));
   page.on('console', (message) => message.type() === 'error' && page.problems.push(message.text()));
