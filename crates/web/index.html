@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>System Wright II</title>
+    <link data-trunk rel="css" href="style.css">
+    <!-- Blockly and its Turkish messages, from blockly-adapter/node_modules
+         (run `npm ci` there first). Loaded before the app, which uses them. -->
+    <link data-trunk rel="copy-file" href="blockly-adapter/node_modules/blockly/blockly.min.js">
+    <link data-trunk rel="copy-file" href="blockly-adapter/node_modules/blockly/msg/tr.js" data-target-path="blockly-msg">
+    <!-- Cursors and sprites; Blockly would otherwise fetch them online. -->
+    <link data-trunk rel="copy-dir" href="blockly-adapter/node_modules/blockly/media" data-target-path="blockly-media">
+    <script src="blockly.min.js"></script>
+    <script src="blockly-msg/tr.js"></script>
+    <link data-trunk rel="rust" data-wasm-opt="z">
+  </head>
+  <body></body>
+</html>

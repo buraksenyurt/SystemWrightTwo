@@ -1,0 +1,110 @@
+{
+  "scenario": "invoice-single-responsibility.json",
+  "solutions": [
+    {
+      "name": "Her metot kendi ekibinin sınıfında",
+      "design": {
+        "calculator": [
+          "calculate-subtotal",
+          "apply-vat"
+        ],
+        "renderer": [
+          "render-page-layout",
+          "add-company-logo"
+        ],
+        "repository": [
+          "save-invoice",
+          "find-invoices-by-month"
+        ]
+      },
+      "score": 60
+    },
+    {
+      "name": "Sınıf içinde farklı sıra",
+      "design": {
+        "calculator": [
+          "apply-vat",
+          "calculate-subtotal"
+        ],
+        "renderer": [
+          "add-company-logo",
+          "render-page-layout"
+        ],
+        "repository": [
+          "find-invoices-by-month",
+          "save-invoice"
+        ]
+      },
+      "score": 60
+    }
+  ],
+  "mistakes": [
+    {
+      "name": "Aylık sorgu hesaplama sınıfında",
+      "why": "Raporu muhasebe kullanıyor ama sorguyu değiştiren veritabanı ekibi; hesaplama sınıfına ikinci bir değişme nedeni ekleniyor.",
+      "design": {
+        "calculator": [
+          "calculate-subtotal",
+          "apply-vat",
+          "find-invoices-by-month"
+        ],
+        "renderer": [
+          "render-page-layout",
+          "add-company-logo"
+        ],
+        "repository": [
+          "save-invoice"
+        ]
+      },
+      "score": 35,
+      "broken": [
+        "K6"
+      ]
+    },
+    {
+      "name": "Logo kayıt sınıfında",
+      "why": "Logo şablonla birlikte değişiyor; kayıt sınıfında durursa tasarım değişikliği veritabanı ekibinin sınıfını değiştiriyor.",
+      "design": {
+        "calculator": [
+          "calculate-subtotal",
+          "apply-vat"
+        ],
+        "renderer": [
+          "render-page-layout"
+        ],
+        "repository": [
+          "save-invoice",
+          "find-invoices-by-month",
+          "add-company-logo"
+        ]
+      },
+      "score": 35,
+      "broken": [
+        "K4"
+      ]
+    },
+    {
+      "name": "E-posta çizim sınıfında",
+      "why": "E-posta bildirim ekibinin işi; fatura sınıflarına dördüncü bir değişme nedeni ekliyor.",
+      "design": {
+        "calculator": [
+          "calculate-subtotal",
+          "apply-vat"
+        ],
+        "renderer": [
+          "render-page-layout",
+          "add-company-logo",
+          "send-invoice-email"
+        ],
+        "repository": [
+          "save-invoice",
+          "find-invoices-by-month"
+        ]
+      },
+      "score": 55,
+      "broken": [
+        "no-email-in-invoice"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  fmt:
+    name: rustfmt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --all --check
+
+  clippy:
+    name: clippy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+
+  # The core must give the same result on every target: tests run on Linux
+  # and Windows here, and the build is checked for WebAssembly. macOS runs in
+  # macos.yml, outside the required check, because its hosted runners
+  # have hung before.
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      # The web crate has no unit tests (the e2e job covers it); skipping it
+      # saves compiling Leptos natively on every OS.
+      - run: cargo test --workspace --exclude web --all-targets
+      - run: cargo test --workspace --exclude web --doc
+
+  wasm:
+    name: wasm32 build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build -p game-core --target wasm32-unknown-unknown
+      - run: cargo clippy -p web --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo build -p web --target wasm32-unknown-unknown
+
+  # Runs the test suite compiled to WebAssembly. wasm32-wasip1 executes
+  # under wasmtime; the UI target (wasm32-unknown-unknown) is covered by
+  # the build job above and shares the same core code.
+  wasm-test:
+    name: wasm32 tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CARGO_TARGET_WASM32_WASIP1_RUNNER: wasmtime
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip1
+      - uses: bytecodealliance/actions/wasmtime/setup@v1
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test -p game-core --target wasm32-wasip1
+
+  # The Blockly adapter, driven with mouse and keyboard in headless Chromium.
+  adapter:
+    name: blockly adapter
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: crates/web/blockly-adapter
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: crates/web/blockly-adapter/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium-headless-shell
+      - run: npm test
+
+  # Builds the UI the desktop app embeds (crates/web/dist) once; the e2e
+  # and desktop jobs use this artifact.
+  dist:
+    name: web dist
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TRUNK_VERSION: v0.22.2
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Trunk
+        run: |
+          curl -sSfL "https://github.com/trunk-rs/trunk/releases/download/${TRUNK_VERSION}/trunk-x86_64-unknown-linux-gnu.tar.gz" \
+            | tar -xz -C "$HOME/.cargo/bin" trunk
+          trunk --version
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: crates/web/blockly-adapter/package-lock.json
+      - name: Install Blockly
+        run: npm ci
+        working-directory: crates/web/blockly-adapter
+      - name: Build the UI
+        run: trunk build --release
+        working-directory: crates/web
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web-dist
+          path: crates/web/dist/
+          if-no-files-found: error
+          retention-days: 3
+
+  # Replays the sample game log on the built UI in headless Chromium, with
+  # the mouse and with the keyboard only.
+  e2e:
+    name: web e2e
+    needs: dist
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: web-dist
+          path: crates/web/dist/
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: crates/web/e2e/package-lock.json
+      - name: Install Playwright
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium-headless-shell
+        working-directory: crates/web/e2e
+      - name: Replay the sample game log
+        run: npm test
+        working-directory: crates/web/e2e
+      - name: Upload failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-screenshots
+          path: crates/web/e2e/artifacts/
+          if-no-files-found: ignore
+
+  # The Tauri desktop app with the UI embedded, as `cargo tauri build`
+  # compiles it (custom-protocol), on Linux and Windows. macOS builds in
+  # macos.yml, outside the required check.
+  desktop:
+    name: desktop (${{ matrix.os }})
+    needs: dist
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: web-dist
+          path: crates/web/dist/
+      - name: Install WebKitGTK
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libxdo-dev libssl-dev \
+            libayatana-appindicator3-dev librsvg2-dev
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: cargo clippy --locked --manifest-path src-tauri/Cargo.toml --all-targets --features tauri/custom-protocol -- -D warnings
+      - run: cargo build --locked --manifest-path src-tauri/Cargo.toml --features tauri/custom-protocol
+
+  # The only check the ruleset requires. Add new jobs to `needs` here
+  # instead of changing the ruleset.
+  ci-ok:
+    name: ci-ok
+    if: always()
+    needs: [fmt, clippy, test, wasm, wasm-test, adapter, dist, e2e, desktop]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify all jobs succeeded
+        run: |
+          if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = "true" ]; then
+            echo "At least one CI job did not succeed." && exit 1
+          fi

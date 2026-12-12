@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>Adapter harness</title>
+  <style>html, body { margin: 0; height: 100%; } #editor { width: 1000px; height: 700px; }</style>
+  <script src="../node_modules/blockly/blockly.min.js"></script>
+  <script src="../node_modules/blockly/msg/tr.js"></script>
+</head>
+<body>
+  <div id="editor"></div>
+  <script type="module">
+    import { mountEditor } from '../adapter.js';
+    // Two zones; the second one accepts only Authentication.
+    const config = new URLSearchParams(location.search).get('config') ?? JSON.stringify({
+      blocks: [
+        { id: 'ip-rate-limiter', name: 'IP Rate Limiter', description: 'İstemci IP’sine göre kotayı denetler.', max_instances: 1 },
+        { id: 'authentication', name: 'Authentication', description: 'Kullanıcının kimliğini doğrular.', max_instances: 1 },
+        { id: 'route-to-ticket-service', name: 'Route to Ticket Service', description: 'İsteği bilet servisine iletir.', max_instances: 1 },
+      ],
+      zones: [
+        { id: 'request-chain', name: 'İstek zinciri', accepts: null },
+        { id: 'admin-chain', name: 'Yönetim zinciri', description: 'Ek zincir', accepts: ['authentication'] },
+      ],
+      media: '../node_modules/blockly/media/',
+    });
+    window.edits = [];
+    window.undos = 0;
+    window.editor = mountEditor(
+      document.getElementById('editor'),
+      config,
+      (edit) => window.edits.push(JSON.parse(edit)),
+      () => window.undos++,
+    );
+  </script>
+</body>
+</html>

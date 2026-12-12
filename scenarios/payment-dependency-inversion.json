@@ -1,0 +1,144 @@
+{
+  "format_version": 1,
+  "id": "payment-dependency-inversion",
+  "title": "Ödeme sağlayıcısını değiştirmek",
+  "learning_goal": "Bağımlılıkların tersine çevrilmesi ilkesini uygulayabilmek: üst seviye iş kurallarının bir arayüze bağımlı olmasını, arayüzün sahibinin onu kullanan modül olmasını, somut uygulamaların altyapıda ve test taklitlerinin testlerde durmasını, seçimin uygulama başlangıcında yapılmasını açıklayabilmek.",
+  "case_text": "Kuzey Sahnesi beş yıldır ödemeleri NovaPay üzerinden alıyor. Sözleşme mart sonunda bitiyor ve muhasebe daha düşük komisyon isteyen Pusula Ödeme'ye geçmek istiyor. Pusula Ödeme'nin SDK'sı farklı bir hata modeli ve farklı bir iade akışı kullanıyor. Yazılım ekibi geçişin ne kadar süreceğini hesaplamak için kodu açtığında tablo iç açıcı değildi.\n\nSiparişi oluşturan **OrderService** sınıfı, ödeme almak için kendi içinde bir NovaPay istemcisi oluşturuyor ve NovaPay'in **SDK'sını doğrudan çağırıyor**. Aynı çağrılar iade akışında, abonelik yenilemede ve hediye kartlarında da tekrarlanmış; toplam on dört yerde NovaPay'e özgü sınıf adları geçiyor. Kodun geri kalanı da NovaPay'in tutarı kuruş cinsinden beklediğini biliyor. Sağlayıcıyı değiştirmek, siparişin kurallarını yazan sınıfı baştan sona değiştirmek demek. Burcu geçişin en az altı hafta süreceğini ve her ödeme akışının yeniden sınanması gerektiğini hesapladı; sözleşmenin bitmesine yedi hafta vardı.\n\nTestler ayrı bir dertti. OrderService'i sınamanın tek yolu NovaPay'in deneme ortamına gerçekten bağlanmaktı. Testler yavaştı, NovaPay'in deneme ortamı her bakıma girdiğinde kırmızıya dönüyordu ve geçen ay yanlış yapılandırılmış bir test, gerçek bir karttan otuz lira çekti. Ekip bu yüzden test yazmaktan kaçınır olmuştu; OrderService'in son altı aydaki on bir değişikliğinden yalnızca ikisi sınanmıştı.\n\nMimar Zeynep sorunun adını koydu: **bağımlılık yönü ters**. Siparişin kuralları şirketin en değerli kodu; ödeme sağlayıcısı ise her sözleşmede değişebilecek bir ayrıntı. Bugün bağımlılık oku siparişten sağlayıcıya gidiyor; Zeynep'in istediği, iki tarafın da ortadaki bir sözleşmeye bakması. **Bağımlılıkların tersine çevrilmesi ilkesine** göre üst seviyedeki modül alt seviyedekine bağımlı olmamalı; ==ikisi de bir soyutlamaya bağımlı olmalı==. Siparişin nasıl oluşturulduğu ==şirketin kendi iş kuralı== ve sipariş modülünde duruyor.\n\nToplantıda asıl tartışma, soyutlamanın yani **PaymentGateway arayüzünün** nereye konacağı üzerine oldu. Altyapı ekibinden Deniz, arayüzü ödeme kodunun yanına, altyapı modülüne koymayı önerdi; ne de olsa ödemeyle ilgiliydi. Zeynep bunun bağımlılığı yine altyapıya doğru çevireceğini söyledi. Ödeme sözleşmesini, ==onu kullanan taraf tanımlayacak==: sipariş modülü neye ihtiyaç duyduğunu kendisi söyleyecek. Arayüz sipariş modülündeyse altyapı sipariş modülüne bağımlı olur ve ok tersine döner.\n\nSağlayıcıya özgü kodun yeri tartışılmadı bile. Bir sağlayıcıya özgü her satır ==ödeme altyapısı modülünde yazılacak==. **Uyarlayıcı**, PaymentGateway arayüzünü uygular ve sağlayıcının hata kodlarını sipariş modülünün anladığı sonuçlara çevirir. NovaPay için bir uyarlayıcı hemen yazılabilir; Pusula Ödeme'ninki geldiğinde yanına eklenecek.\n\nTestler için Burcu bir **taklit** önerdi. Testler gerçek kartlardan para çekmeyecek; ödeme yalnızca ==test modülünde taklit edilecek==. Burcu'nun hesabına göre testler on dakika yerine birkaç saniyede bitecek. Taklit ödeme, istenirse reddedilen bir kartı ya da zaman aşımını da canlandırabilecek. Ürün koduna karışmaması için yalnızca testlerin derlendiği modülde duracak.\n\nGeriye uyarlayıcıların nerede seçileceği kaldı. Deniz, OrderService'in yapılandırma dosyasını okuyup sağlayıcıyı kendisinin seçmesini önerdi. Zeynep bunun OrderService'e sağlayıcıların adlarını yeniden öğreteceğini söyledi. Hangi sağlayıcının kullanılacağına ==uygulama başlarken, tek bir yerde== karar verilecek. Böylece testlerde taklit, canlı ortamda gerçek uyarlayıcı verilebilecek. Toplantının son kararı da kısaydı: Sipariş servisi hiçbir sağlayıcının sınıfını ==kendisi oluşturmayacak== ve SDK'sını ==doğrudan çağırmayacak==.\n\nGeçiş planı bu yapı üzerine kurulacak: önce NovaPay uyarlayıcısı yazılacak, sonra Pusula Ödeme'ninki eklenecek ve geçiş tek bir satırla yapılacak. **Dört modül** hazır ama henüz boş. Eksik olan, bileşenlerin doğru modüllere yerleştirilmesi.",
+  "task": "Bileşenleri ait oldukları modüllere yerleştir. Bir modülün içindeki sıra önemli değil. Her bileşenden en fazla bir örnek kullan.",
+  "topic": "design-principles",
+  "difficulty": "intermediate",
+  "palette": [
+    {
+      "id": "payment-gateway",
+      "name": "PaymentGateway",
+      "description": "Ödeme almanın arayüzü: charge(tutar).",
+      "max_instances": 1
+    },
+    {
+      "id": "novapay-adapter",
+      "name": "NovaPay Adapter",
+      "description": "PaymentGateway'i NovaPay ile uygular.",
+      "max_instances": 1
+    },
+    {
+      "id": "order-service",
+      "name": "OrderService",
+      "description": "Siparişi oluşturur, ödemeyi arayüzden ister.",
+      "max_instances": 1
+    },
+    {
+      "id": "call-sdk-directly",
+      "name": "Call NovaPay SDK Directly",
+      "description": "NovaPay SDK'sını doğrudan çağırır.",
+      "max_instances": 1
+    },
+    {
+      "id": "fake-payment-gateway",
+      "name": "Fake Payment Gateway",
+      "description": "Para çekmeden ödemeyi taklit eder.",
+      "max_instances": 1
+    },
+    {
+      "id": "dependency-wiring",
+      "name": "Dependency Wiring",
+      "description": "Kullanılacak ödeme uygulamasını seçip bağlar.",
+      "max_instances": 1
+    }
+  ],
+  "zones": [
+    {
+      "id": "orders",
+      "name": "Sipariş modülü",
+      "description": "Modül"
+    },
+    {
+      "id": "payment-infrastructure",
+      "name": "Ödeme altyapısı",
+      "description": "Modül"
+    },
+    {
+      "id": "tests",
+      "name": "Testler",
+      "description": "Modül"
+    },
+    {
+      "id": "startup",
+      "name": "Uygulama başlangıcı",
+      "description": "Modül"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "K1",
+      "type": "placed_in",
+      "block": "order-service",
+      "zone": "orders",
+      "messages": {
+        "satisfied": "Sipariş kuralları sipariş modülünde.",
+        "pending": "OrderService tasarımdan çıktı.",
+        "violated": "OrderService şirketin iş kurallarını taşıyor; sipariş modülünün dışında durursa üst seviye kod bir ayrıntının yanına düşüyor."
+      },
+      "condition": "Siparişin nasıl oluşturulduğu şirketin kendi iş kuralı ve sipariş modülünde duruyor."
+    },
+    {
+      "id": "K2",
+      "type": "placed_in",
+      "block": "payment-gateway",
+      "zone": "orders",
+      "messages": {
+        "satisfied": "Arayüzün sahibi onu kullanan sipariş modülü; altyapı ona bağımlı, ok doğru yönde.",
+        "pending": "PaymentGateway arayüzü tasarımdan çıktı.",
+        "violated": "Arayüz sipariş modülünün dışında; sipariş modülü hâlâ o modüle bağımlı ve bağımlılık yönü tersine dönmedi."
+      },
+      "condition": "Ödeme sözleşmesini, onu kullanan taraf tanımlayacak: sipariş modülü neye ihtiyaç duyduğunu kendisi söyleyecek."
+    },
+    {
+      "id": "K3",
+      "type": "placed_in",
+      "block": "novapay-adapter",
+      "zone": "payment-infrastructure",
+      "messages": {
+        "satisfied": "NovaPay'e özgü kod altyapıda; Pusula Ödeme'ninki yanına eklenebilir.",
+        "pending": "NovaPay uyarlayıcısı tasarımdan çıktı.",
+        "violated": "Sağlayıcıya özgü kod altyapının dışında; sağlayıcı değiştiğinde başka bir modül de değişmek zorunda kalıyor."
+      },
+      "condition": "Bir sağlayıcıya özgü her satır ödeme altyapısı modülünde yazılacak."
+    },
+    {
+      "id": "K4",
+      "type": "placed_in",
+      "block": "fake-payment-gateway",
+      "zone": "tests",
+      "messages": {
+        "satisfied": "Taklit ödeme test modülünde; testler gerçek sağlayıcıya bağlanmadan çalışıyor.",
+        "pending": "Taklit ödeme tasarımdan çıktı.",
+        "violated": "Taklit ödeme test modülünün dışında; ürün koduna karışıp gerçek bir ödemenin yerine geçebilir."
+      },
+      "condition": "Testler gerçek kartlardan para çekmeyecek; ödeme yalnızca test modülünde taklit edilecek."
+    },
+    {
+      "id": "K5",
+      "type": "placed_in",
+      "block": "dependency-wiring",
+      "zone": "startup",
+      "messages": {
+        "satisfied": "Seçim uygulama başlangıcında; OrderService hangi sağlayıcıyla çalıştığını bilmiyor.",
+        "pending": "Bağımlılıkların bağlanması tasarımdan çıktı.",
+        "violated": "Sağlayıcı seçimi başlangıcın dışında; seçimi yapan modül sağlayıcıların adlarını öğrenmek zorunda kalıyor."
+      },
+      "condition": "Hangi sağlayıcının kullanılacağına uygulama başlarken, tek bir yerde karar verilecek."
+    }
+  ],
+  "restrictions": [
+    {
+      "id": "no-direct-sdk",
+      "type": "forbidden",
+      "block": "call-sdk-directly",
+      "messages": {
+        "violated": "SDK'yı doğrudan çağırmak soyutlamayı atlıyor; kod yeniden tek bir sağlayıcıya bağlanıyor.",
+        "resolved": "Doğrudan SDK çağrısını kaldırarak ihlali giderdin."
+      },
+      "condition": "Sipariş servisi hiçbir sağlayıcının sınıfını kendisi oluşturmayacak ve SDK'sını doğrudan çağırmayacak."
+    }
+  ]
+}

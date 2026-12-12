@@ -1,0 +1,113 @@
+{
+  "scenario": "payment-dependency-inversion.json",
+  "solutions": [
+    {
+      "name": "Arayüz sipariş modülünde, uygulamalar dışarıda",
+      "design": {
+        "orders": [
+          "order-service",
+          "payment-gateway"
+        ],
+        "payment-infrastructure": [
+          "novapay-adapter"
+        ],
+        "tests": [
+          "fake-payment-gateway"
+        ],
+        "startup": [
+          "dependency-wiring"
+        ]
+      },
+      "score": 50
+    },
+    {
+      "name": "Modül içinde farklı sıra",
+      "design": {
+        "orders": [
+          "payment-gateway",
+          "order-service"
+        ],
+        "payment-infrastructure": [
+          "novapay-adapter"
+        ],
+        "tests": [
+          "fake-payment-gateway"
+        ],
+        "startup": [
+          "dependency-wiring"
+        ]
+      },
+      "score": 50
+    }
+  ],
+  "mistakes": [
+    {
+      "name": "Arayüz altyapıda",
+      "why": "Arayüz altyapıdaysa sipariş modülü hâlâ altyapıya bağımlı; bağımlılık yönü tersine dönmez.",
+      "design": {
+        "orders": [
+          "order-service"
+        ],
+        "payment-infrastructure": [
+          "payment-gateway",
+          "novapay-adapter"
+        ],
+        "tests": [
+          "fake-payment-gateway"
+        ],
+        "startup": [
+          "dependency-wiring"
+        ]
+      },
+      "score": 25,
+      "broken": [
+        "K2"
+      ]
+    },
+    {
+      "name": "Sağlayıcıyı OrderService seçiyor",
+      "why": "Seçim sipariş modülündeyse OrderService sağlayıcıların adlarını yeniden öğreniyor.",
+      "design": {
+        "orders": [
+          "order-service",
+          "payment-gateway",
+          "dependency-wiring"
+        ],
+        "payment-infrastructure": [
+          "novapay-adapter"
+        ],
+        "tests": [
+          "fake-payment-gateway"
+        ]
+      },
+      "score": 25,
+      "broken": [
+        "K5"
+      ]
+    },
+    {
+      "name": "SDK doğrudan çağrılıyor",
+      "why": "OrderService soyutlamayı atlayıp NovaPay'e yeniden bağlanıyor.",
+      "design": {
+        "orders": [
+          "order-service",
+          "payment-gateway",
+          "call-sdk-directly"
+        ],
+        "payment-infrastructure": [
+          "novapay-adapter"
+        ],
+        "tests": [
+          "fake-payment-gateway"
+        ],
+        "startup": [
+          "dependency-wiring"
+        ]
+      },
+      "score": 45,
+      "broken": [
+        "no-direct-sdk"
+      ]
+    }
+  ]
+}

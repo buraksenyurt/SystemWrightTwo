@@ -1,0 +1,157 @@
+{
+  "format_version": 1,
+  "id": "layered-discount",
+  "title": "Öğrenci indirimi ve katmanlar",
+  "learning_goal": "Bir sorumluluğun hangi katmana ait olduğunu ayırt edebilmek: HTTP'ye özgü işlerin sunumda, kanaldan bağımsız iş kurallarının iş katmanında, veritabanı ayrıntılarının veri erişim katmanında durmasının nedenini ve katman atlamanın neden sorun yarattığını açıklayabilmek.",
+  "case_text": "Kuzey Sahnesi'nin yazılım ekibi bilet sitesinin en eski parçasını elden geçiriyor: sepeti onaylayan uç nokta. Kod yıllar içinde **tek bir denetleyici sınıfında** büyümüş ve dokuz yüz satırı bulmuş. Sınıfa dokunmaya cesaret eden pek kimse kalmamış; son değişikliklerin çoğu kopyalayıp yapıştırarak yapılmış. Aynı sınıf HTTP isteğini okuyor, indirimleri hesaplıyor, veritabanına SQL gönderiyor ve yanıtı hazırlıyor.\n\nGeçen ay öğrenci indirimi kampanyası başladığında sorunlar art arda geldi. Mobil uygulama ekibi indirim kuralını kendi koduna kopyalamıştı. Bir satırlık bir yanlışlık yüzünden web sitesi yüzde yirmi, mobil uygulama yüzde on beş indirim uyguladı; muhasebe farkı ancak ay sonunda gördü. İki hafta sonra kişi başı bilet sınırı altıdan dörde indirildi. Değişiklik web sitesine yapıldı, mobil uygulamaya yapılmadı ve bir kullanıcı telefonundan on iki bilet aldı. Destek ekibi iki hafta boyunca aynı soruyu yanıtladı: \"Arkadaşım telefondan aldı, neden daha ucuza aldı?\" Geriye dönük incelemede ortaya çıkan tablo netti: aynı kurallar dört ayrı yerde yazılmıştı ve hiçbiri diğerinden haberdar değildi.\n\nMimar Zeynep toplantıda **üç katmanlı bir yapı** önerdi: **sunum, iş ve veri erişimi**. Her sorumluluk yalnızca bir katmanda duracak ve her katman ==yalnızca hemen altındaki katmanla konuşacak==. Bir katman alttakinin nasıl çalıştığını bilmez, yalnızca ondan ne istediğini bilir; böylece bir katman değiştiğinde yalnızca hemen üstündeki etkilenir. Web sitesi ve mobil uygulama ayrı sunum katmanlarına sahip olabilir, ama ikisi de aynı iş katmanını çağıracak.\n\n**Sunum katmanı** HTTP'ye özgü işleri yapar. İsteğin gövdesini okumak ve eksik alan ya da yanlış tarih biçimi gibi ==biçim hatalarını yakalamak sunumun işi==. Sonucu web sitesinin beklediği ==JSON biçimine çevirmek de sunumda kalacak==, çünkü mobil uygulama başka bir biçim bekliyor.\n\nZeynep'in en çok üzerinde durduğu konu iş kurallarıydı: \"Bir kural iki yerde yazılırsa er ya da geç iki farklı sonuç verir.\" **İş katmanı** HTTP'den de veritabanından da habersiz olacak. Bir kural değiştiğinde yalnızca iş katmanı değişecek ve web sitesi ile mobil uygulama yeni kuralı aynı anda kullanmaya başlayacak. Öğrenci indirimi ==hangi kanaldan gelinirse gelinsin aynı oranda== uygulanmalı. Ekipten biri bilet sınırını isteğin biçimiyle birlikte denetlemeyi önerdi, ama Zeynep ayrımı netleştirdi: Kişi başı bilet sınırı ==bir biçim denetimi değil, bir iş kuralı==; web sitesinde ve mobil uygulamada aynı olmalı.\n\nVeritabanı yöneticisi Hakan, indirimi bir **saklı yordamla** doğrudan veritabanında hesaplamayı önerdi; böylece her kanal aynı sonucu alırdı. Zeynep kabul etmedi: veritabanı gelecek yıl başka bir sisteme taşınacak ve iş kuralları o taşımadan etkilenmemeli. Hakan da sonunda ikna oldu: eski saklı yordamlar, her taşımada elden geçirilmesi en zor kod parçalarıydı. Sepetin hangi tablolardan okunduğunu ==yalnızca veri erişim katmanı bilecek==. Siparişin kaydedilmesi de ==aynı katmanın işi==; iş katmanı yalnızca \"siparişi kaydet\" diyecek, kaydın nasıl yapıldığını bilmeyecek.\n\nStajyer Can'ın önerisi daha kısa bir yoldu: sepet sayfası yavaş açıldığı için denetleyiciden **doğrudan bir SQL sorgusu** çalıştırmak. Zeynep bunun ==bir katmanı atlamak== olduğunu, eski dokuz yüz satırın da tam böyle kısa yollarla büyüdüğünü hatırlattı. Ölçümler, yavaşlığın asıl nedeninin eksik bir dizin olduğunu gösterdi; Hakan dizini aynı gün ekledi. Sunum katmanı veritabanına ==hiçbir koşulda doğrudan erişmeyecek==.\n\nEkip yeni yapıyı önce sepeti onaylayan uç noktada deneyecek; deneme başarılı olursa aynı yapı ödeme ve iade uç noktalarına da uygulanacak. Üç katman hazır; eksik olan, sorumlulukların doğru katmanlara dağıtılması.",
+  "task": "Her sorumluluğu ait olduğu katmana yerleştir. Bir katmanın içindeki sıra önemli değil. Her bileşenden en fazla bir örnek kullan.",
+  "topic": "design-principles",
+  "difficulty": "beginner",
+  "palette": [
+    {
+      "id": "read-request",
+      "name": "Read Request",
+      "description": "İsteği okur, alan biçimlerini denetler.",
+      "max_instances": 1
+    },
+    {
+      "id": "check-ticket-limit",
+      "name": "Check Ticket Limit",
+      "description": "Kişi başı bilet sınırını denetler.",
+      "max_instances": 1
+    },
+    {
+      "id": "load-cart",
+      "name": "Load Cart",
+      "description": "Sepeti veritabanından okur.",
+      "max_instances": 1
+    },
+    {
+      "id": "apply-student-discount",
+      "name": "Apply Student Discount",
+      "description": "Öğrenci indirimini sepet tutarına uygular.",
+      "max_instances": 1
+    },
+    {
+      "id": "run-sql-in-controller",
+      "name": "Run SQL In Controller",
+      "description": "Sepeti denetleyiciden doğrudan SQL ile okur.",
+      "max_instances": 1
+    },
+    {
+      "id": "save-order",
+      "name": "Save Order",
+      "description": "Siparişi veritabanına yazar.",
+      "max_instances": 1
+    },
+    {
+      "id": "format-response",
+      "name": "Format Response",
+      "description": "Sonucu JSON yanıtına dönüştürür.",
+      "max_instances": 1
+    }
+  ],
+  "zones": [
+    {
+      "id": "presentation",
+      "name": "Sunum katmanı",
+      "description": "Katman"
+    },
+    {
+      "id": "business",
+      "name": "İş katmanı",
+      "description": "Katman"
+    },
+    {
+      "id": "data-access",
+      "name": "Veri erişim katmanı",
+      "description": "Katman"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "K1",
+      "type": "placed_in",
+      "block": "read-request",
+      "zone": "presentation",
+      "messages": {
+        "satisfied": "İsteği okumayı sunuma koydun: HTTP'ye özgü bir iş.",
+        "pending": "İsteği okuma tasarımdan çıktı.",
+        "violated": "İsteğin gövdesi HTTP'ye özgü; onu sunum dışında okumak alt katmanları HTTP'ye bağımlı kılıyor."
+      },
+      "condition": "İsteğin gövdesini okumak ve eksik alan ya da yanlış tarih biçimi gibi biçim hatalarını yakalamak sunumun işi."
+    },
+    {
+      "id": "K2",
+      "type": "placed_in",
+      "block": "format-response",
+      "zone": "presentation",
+      "messages": {
+        "satisfied": "Yanıt biçimini sunuma koydun; mobil uygulama kendi biçimini kendi sunumunda üretebilir.",
+        "pending": "Yanıt biçimlendirme tasarımdan çıktı.",
+        "violated": "Yanıt biçimi web sitesine özgü; sunum dışında kalırsa mobil uygulama da JSON biçimine bağlanıyor."
+      },
+      "condition": "Sonucu web sitesinin beklediği JSON biçimine çevirmek de sunumda kalacak, çünkü mobil uygulama başka bir biçim bekliyor."
+    },
+    {
+      "id": "K3",
+      "type": "placed_in",
+      "block": "apply-student-discount",
+      "zone": "business",
+      "messages": {
+        "satisfied": "İndirim artık iş katmanında; web sitesi ve mobil uygulama aynı oranı alıyor.",
+        "pending": "Öğrenci indirimi tasarımdan çıktı.",
+        "violated": "İndirim kuralı iş katmanının dışında; kanallar arasında farklı sonuç vermeye ya da veritabanı taşımasından etkilenmeye açık."
+      },
+      "condition": "Öğrenci indirimi hangi kanaldan gelinirse gelinsin aynı oranda uygulanmalı."
+    },
+    {
+      "id": "K4",
+      "type": "placed_in",
+      "block": "check-ticket-limit",
+      "zone": "business",
+      "messages": {
+        "satisfied": "Bilet sınırı iş katmanında; sınır değiştiğinde her kanal aynı anda etkileniyor.",
+        "pending": "Bilet sınırı denetimi tasarımdan çıktı.",
+        "violated": "Bilet sınırı bir iş kuralı; iş katmanının dışında kalırsa geçen ayki gibi bir kanal eski sınırla çalışabilir."
+      },
+      "condition": "Kişi başı bilet sınırı bir biçim denetimi değil, bir iş kuralı; web sitesinde ve mobil uygulamada aynı olmalı."
+    },
+    {
+      "id": "K5",
+      "type": "placed_in",
+      "block": "load-cart",
+      "zone": "data-access",
+      "messages": {
+        "satisfied": "Sepeti okumayı veri erişim katmanına koydun.",
+        "pending": "Sepeti okuma tasarımdan çıktı.",
+        "violated": "Sepetin tablolarını veri erişim katmanı dışında bir katman biliyor; veritabanı taşınınca o katman da değişmek zorunda kalacak."
+      },
+      "condition": "Sepetin hangi tablolardan okunduğunu yalnızca veri erişim katmanı bilecek."
+    },
+    {
+      "id": "K6",
+      "type": "placed_in",
+      "block": "save-order",
+      "zone": "data-access",
+      "messages": {
+        "satisfied": "Siparişin kaydını veri erişim katmanına koydun.",
+        "pending": "Sipariş kaydı tasarımdan çıktı.",
+        "violated": "Kaydın nasıl yapıldığı veri erişim katmanı dışına taştı; iş kuralları veritabanından habersiz kalamıyor."
+      },
+      "condition": "Siparişin kaydedilmesi de aynı katmanın işi; iş katmanı yalnızca \"siparişi kaydet\" diyecek, kaydın nasıl yapıldığını bilmeyecek."
+    }
+  ],
+  "restrictions": [
+    {
+      "id": "no-layer-skip",
+      "type": "forbidden",
+      "block": "run-sql-in-controller",
+      "messages": {
+        "violated": "Denetleyiciden SQL çalıştırmak iş katmanını atlıyor; sunum katmanı veritabanına bağlanıyor.",
+        "resolved": "Katman atlayan sorguyu kaldırarak ihlali giderdin."
+      },
+      "condition": "Sunum katmanı veritabanına hiçbir koşulda doğrudan erişmeyecek."
+    }
+  ]
+}

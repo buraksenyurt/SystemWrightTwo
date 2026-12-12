@@ -1,0 +1,23 @@
+name: Hata bildirimi
+description: Oyunda veya puanlamada beklenmeyen bir davranış
+labels: [bug]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Adımlar
+      description: Hangi bölümde hangi hamleleri yaptın?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Beklenen ve gerçekleşen sonuç
+      description: Beklenen puan/gerekçe ile ekranda görüleni yaz.
+    validations:
+      required: true
+  - type: dropdown
+    id: target
+    attributes:
+      label: Hedef
+      options: [Windows, macOS, Linux]

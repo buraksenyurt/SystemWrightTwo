@@ -1,0 +1,22 @@
+# Rust
+/target/
+**/*.rs.bk
+
+# Node / Blockly adapter
+node_modules/
+dist/
+crates/web/e2e/artifacts/
+
+# Tauri
+src-tauri/target/
+src-tauri/gen/
+
+# Editors & OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Local Claude settings
+.claude/settings.local.json

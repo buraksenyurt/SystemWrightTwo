@@ -1,0 +1,996 @@
+/* Layout: a header over two independently scrolling panels (F01). The page
+   itself never scrolls, so moving through the case leaves the design where
+   it is and the other way round. */
+
+/* Colours. Every colour is a variable; the dark theme only changes the
+   variables. `data-theme` on <html> is set by the settings (#67): absent
+   means "follow the system". */
+:root {
+  color-scheme: light;
+  --bg: #fff;
+  --text: #1a1b1e;
+  --panel: #fff;
+  --surface: #f6f7f9;
+  --border: #d0d4da;
+  --muted: #5b6470;
+  --hint: #8a3b00;
+  --hint-bg: #fdebd3;
+  --accent: #1b5e20;
+  --on-accent: #fff;
+  --good: #1b5e20;
+  --good-bg: #e8f5e9;
+  --good-surface: #f4faf4;
+  --bad: #b71c1c;
+  --bad-bg: #ffebee;
+  --wait: #6d4c00;
+  --wait-bg: #fff8e1;
+  --warn: #6b4500;
+  --warn-border: #8a5a00;
+  --focus: #1a5fb4;
+  --link: #0b57d0;
+  --case-font-size: 1rem;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #17181b;
+  --text: #e4e6ea;
+  --panel: #222429;
+  --surface: #1d1f23;
+  --border: #3a3d44;
+  --muted: #a3a9b3;
+  --hint: #ffc28f;
+  --hint-bg: #4a2c12;
+  --accent: #2e7d32;
+  --on-accent: #fff;
+  --good: #8fd694;
+  --good-bg: #183a1c;
+  --good-surface: #17261a;
+  --bad: #f4a3a3;
+  --bad-bg: #4a1c1c;
+  --wait: #ffd76a;
+  --wait-bg: #3b3013;
+  --warn: #ffcc80;
+  --warn-border: #c68a2e;
+  --focus: #8ab4f8;
+  --link: #8ab4f8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #17181b;
+    --text: #e4e6ea;
+    --panel: #222429;
+    --surface: #1d1f23;
+    --border: #3a3d44;
+    --muted: #a3a9b3;
+    --hint: #ffc28f;
+    --hint-bg: #4a2c12;
+    --accent: #2e7d32;
+    --on-accent: #fff;
+    --good: #8fd694;
+    --good-bg: #183a1c;
+    --good-surface: #17261a;
+    --bad: #f4a3a3;
+    --bad-bg: #4a1c1c;
+    --wait: #ffd76a;
+    --wait-bg: #3b3013;
+    --warn: #ffcc80;
+    --warn-border: #c68a2e;
+    --focus: #8ab4f8;
+    --link: #8ab4f8;
+  }
+}
+
+/* Case text size, from the settings. */
+:root[data-case-size="small"] {
+  --case-font-size: 0.92rem;
+}
+
+:root[data-case-size="large"] {
+  --case-font-size: 1.12rem;
+}
+
+:root[data-case-size="x-large"] {
+  --case-font-size: 1.28rem;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* App shell: the top bar over one screen. Only a screen's own panels
+   scroll; the page itself never does. */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.top-bar {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.top-bar nav {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.35rem 1rem;
+}
+
+.top-bar ul {
+  display: flex;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.top-bar button {
+  font: inherit;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.top-bar button:hover {
+  border-color: var(--border);
+}
+
+.top-bar button[aria-current="page"] {
+  border-color: var(--border);
+  background: var(--panel);
+  font-weight: 600;
+}
+
+.top-bar .brand {
+  font-weight: 700;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Menu pages: home, library and the rest scroll as one column. */
+.page {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1.5rem max(1.5rem, calc((100% - 60rem) / 2));
+}
+
+.page h1 {
+  margin: 0 0 0.75rem;
+  font-size: 1.6rem;
+}
+
+.page h1:focus {
+  outline: none;
+}
+
+.page button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.tagline {
+  margin: 0 0 1.5rem;
+  color: var(--muted);
+}
+
+.continue {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 0 2rem;
+}
+
+.continue p {
+  margin: 0;
+}
+
+.continue-title {
+  font-weight: 600;
+}
+
+button.primary {
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.3rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.home-menu {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.75rem;
+}
+
+.menu-card,
+.chapter-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: var(--panel);
+  color: inherit;
+  text-align: left;
+}
+
+.menu-card:hover,
+.chapter-card:hover {
+  border-color: var(--muted);
+}
+
+.menu-title {
+  font-weight: 600;
+}
+
+.menu-text,
+.chapter-goal,
+.topic-description {
+  color: var(--muted);
+}
+
+.library-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin: 0 0 1rem;
+}
+
+.library-filters input,
+.library-filters select {
+  font: inherit;
+  padding: 0.2rem 0.4rem;
+}
+
+.library-filters input {
+  width: 18rem;
+}
+
+.library-count {
+  margin: 0 0 0 auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.topic {
+  margin: 0 0 1.5rem;
+}
+
+.topic h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.topic-description {
+  margin: 0.15rem 0 0.6rem;
+}
+
+.chapter-cards {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chapter-card-head {
+  display: flex;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+
+.chapter-number {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Two lines of the learning goal keep a long library scannable. */
+.chapter-goal {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: 0.92rem;
+}
+
+.chapter-tags {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.2rem;
+  font-size: 0.85rem;
+}
+
+.tag,
+.chapter-state {
+  padding: 0 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+}
+
+.chapter-state.in-progress {
+  border-color: var(--warn-border);
+  color: var(--warn);
+}
+
+.chapter-state.completed {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.library-empty p {
+  margin: 0 0 0.5rem;
+}
+
+.game {
+  display: grid;
+  grid-template-columns: minmax(20rem, 2fr) 3fr;
+  /* The editor gets most of the height; feedback scrolls on its own. */
+  grid-template-rows: auto minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-areas:
+    "header header"
+    "case workspace"
+    "case feedback";
+  flex: 1;
+  min-height: 0;
+}
+
+.game.case-closed {
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "header"
+    "workspace"
+    "feedback";
+}
+
+/* Controls never wrap inside; when the window is narrow the title takes a
+   row of its own above them. */
+.game-header {
+  grid-area: header;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.game-header > * {
+  white-space: nowrap;
+}
+
+.game-header h1 {
+  margin: 0;
+  font-size: 1.15rem;
+  flex: 1 1 14rem;
+  white-space: normal;
+}
+
+.score {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.case-panel,
+.workspace {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1.5rem;
+  min-height: 0;
+}
+
+.case-panel {
+  grid-area: case;
+  font-size: var(--case-font-size);
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+  max-width: 48rem;
+}
+
+.case-panel[hidden] {
+  display: none;
+}
+
+.case-panel h2,
+.workspace h2 {
+  font-size: 1rem;
+  margin: 0 0 0.75rem;
+}
+
+.case-panel p {
+  margin: 0 0 0.9rem;
+}
+
+/* Case emphasis: key terms bold, hints highlighted (see game_core::Emphasis). */
+.case-panel .term {
+  font-weight: 650;
+}
+
+.case-panel .hint {
+  color: var(--hint);
+  background: var(--hint-bg);
+  border-radius: 0.2em;
+  padding: 0 0.15em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.case-panel .task {
+  font-weight: 600;
+}
+
+.workspace {
+  grid-area: workspace;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+
+/* Blockly needs a sized container; it scrolls its own workspace. */
+.editor {
+  flex: 1;
+  min-height: 0;
+}
+
+.sw-block-name {
+  font-weight: 600;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.load-error {
+  padding: 2rem;
+}
+
+/* Feedback panel (F04). Each state has a text label; the colours only
+   repeat it and keep at least 4.5:1 contrast. */
+.feedback {
+  grid-area: feedback;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  padding: 0.75rem 1.5rem 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.feedback h2 {
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+}
+
+.move h3 {
+  font-size: 1rem;
+  margin: 0 0 0.25rem;
+}
+
+.move-number {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.move-score {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.move h4 {
+  font-size: 0.9rem;
+  margin: 0.75rem 0 0.25rem;
+}
+
+.rule-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rule-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0 0 0.35rem;
+}
+
+.badge {
+  flex: none;
+  min-width: 5.5rem;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.05rem 0.4rem;
+  border-radius: 0.25rem;
+  border: 1px solid currentColor;
+}
+
+.badge.good {
+  color: var(--good);
+  background: var(--good-bg);
+}
+
+.badge.bad {
+  color: var(--bad);
+  background: var(--bad-bg);
+}
+
+.badge.waiting {
+  color: var(--wait);
+  background: var(--wait-bg);
+}
+
+.rule-points {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.complete {
+  margin: 0.75rem 0 0;
+  font-weight: 700;
+  color: var(--good);
+}
+
+.earlier-heading {
+  font-size: 0.9rem;
+  margin: 1rem 0 0.25rem;
+}
+
+/* The text already carries the move number. */
+.earlier-moves {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+}
+
+.hint {
+  color: var(--muted);
+}
+
+.notice {
+  margin: 0 0 0.5rem;
+  font-style: italic;
+}
+
+.attempt {
+  margin: 0;
+  color: var(--muted);
+}
+
+.max-score {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Solved or not, always in the header. */
+.chapter-status {
+  margin: 0;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.chapter-status.solved {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.game-header button {
+  font: inherit;
+  padding: 0.2rem 0.7rem;
+}
+
+/* Chapter summary (F07). */
+.summary {
+  margin: 0 0 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.25rem;
+  background: var(--good-surface);
+}
+
+.summary h3 {
+  font-size: 1rem;
+  margin: 0 0 0.25rem;
+}
+
+.summary-result {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+
+.summary-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.summary-table th,
+.summary-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.3rem 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.summary-table .condition {
+  font-style: italic;
+}
+
+.workspace-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  position: relative;
+}
+
+/* Opens over the editor instead of pushing it down. */
+.keyboard-help {
+  font-size: 0.9rem;
+}
+
+.keyboard-help-panel {
+  position: absolute;
+  top: 1.8rem;
+  left: 0;
+  /* Above Blockly's flyout and scrollbars (z-index 20 to 30). */
+  z-index: 100;
+  max-width: 30rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 15%);
+}
+
+.keyboard-help-panel p {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+}
+
+.keyboard-help dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+}
+
+.keyboard-help dd {
+  margin: 0;
+}
+
+.keyboard-help kbd,
+.shortcut-list kbd {
+  font-family: inherit;
+  font-size: 0.85em;
+  padding: 0 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: 0.2rem;
+  background: var(--surface);
+}
+
+/* Text pages: help and about. */
+.prose {
+  line-height: 1.6;
+}
+
+.prose > p,
+.prose > ul,
+.prose > ol {
+  max-width: 46rem;
+}
+
+.prose h2,
+.progress-page h2 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.prose li {
+  margin: 0 0 0.35rem;
+}
+
+.points-table,
+.progress-table {
+  border-collapse: collapse;
+  margin: 0 0 0.75rem;
+}
+
+.points-table th,
+.points-table td,
+.progress-table th,
+.progress-table td {
+  padding: 0.35rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.points-table thead th,
+.progress-table thead th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+td.points {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.shortcut-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.3rem 1rem;
+  margin: 0 0 0.5rem;
+}
+
+.shortcut-list dd {
+  margin: 0;
+}
+
+.version {
+  color: var(--muted);
+}
+
+/* Progress page. */
+.progress-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 2rem;
+}
+
+.progress-points {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-topics {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 40rem;
+}
+
+.meter {
+  display: grid;
+  grid-template-columns: 14rem 1fr max-content;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.meter progress {
+  width: 100%;
+  height: 0.6rem;
+  accent-color: var(--accent);
+}
+
+.meter-value {
+  font-variant-numeric: tabular-nums;
+}
+
+button.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--link);
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+}
+
+/* Settings page. */
+.settings-note,
+.setting-help {
+  color: var(--muted);
+}
+
+.setting {
+  max-width: 40rem;
+  margin: 0 0 1rem;
+  padding: 0.6rem 1rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+}
+
+.setting legend {
+  padding: 0 0.3rem;
+  font-weight: 600;
+}
+
+.setting .choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 1.25rem 0 0;
+}
+
+.setting-help {
+  margin: 0.4rem 0;
+}
+
+.case-preview {
+  max-width: 40rem;
+  margin: -0.4rem 0 1rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.4rem;
+  background: var(--surface);
+  font-size: var(--case-font-size);
+}
+
+.case-preview .hint {
+  color: var(--hint);
+  background: var(--hint-bg);
+  border-radius: 0.2em;
+  padding: 0 0.15em;
+}
+
+button.danger {
+  padding: 0.35rem 1rem;
+  border: 1px solid var(--bad);
+  border-radius: 0.3rem;
+  background: var(--bad-bg);
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.setting-status {
+  margin: 0.4rem 0 0;
+  min-height: 1.5em;
+  color: var(--good);
+}
+
+/* Glossary terms in the case text (#68): bold as before, with a dotted
+   underline that says they open something. */
+.case-panel p {
+  position: relative;
+}
+
+.term-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
+
+.term-link[aria-expanded="true"] {
+  text-decoration-style: solid;
+}
+
+.term-popup {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  display: block;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: var(--panel);
+  box-shadow: 0 0.3rem 1rem rgb(0 0 0 / 0.25);
+  font-weight: normal;
+}
+
+.term-popup[hidden] {
+  display: none;
+}
+
+.term-popup-title {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+.term-popup-text {
+  display: block;
+}
+
+.term-popup-close {
+  margin-top: 0.5rem;
+}
+
+/* Glossary page. */
+.glossary-search input {
+  width: min(24rem, 100%);
+  padding: 0.3rem 0.5rem;
+}
+
+.glossary-count {
+  color: var(--muted);
+}
+
+.glossary-group h2 {
+  margin: 1.25rem 0 0.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.glossary-entry {
+  max-width: 46rem;
+  margin: 0 0 0.75rem;
+}
+
+.glossary-entry dt {
+  font-weight: 600;
+}
+
+.glossary-entry dd {
+  margin: 0.15rem 0 0 1rem;
+}
+
+.glossary-entry dd p {
+  margin: 0.15rem 0;
+}
+
+.glossary-chapters {
+  color: var(--muted);
+}
+
+/* Help: kinds of conditions (#74). */
+.condition-kinds dt {
+  font-weight: 600;
+}
+
+.condition-kinds dd {
+  margin: 0 0 0.5rem 1rem;
+}
+
+/* The robot (#76): its button sits at the right of the design heading;
+   the frame takes the editor's place in the column. */
+.robot-button {
+  margin-left: auto;
+  font: inherit;
+  padding: 0.15rem 0.7rem;
+}
+
+.editor-frame {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-frame[data-robot="true"] {
+  cursor: progress;
+}

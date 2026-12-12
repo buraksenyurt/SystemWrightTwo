@@ -1,0 +1,21 @@
+name: Senaryo önerisi
+description: Yeni bir vaka veya mevcut vakada değişiklik
+labels: [scenario]
+body:
+  - type: textarea
+    id: case
+    attributes:
+      label: Vaka özeti
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: Öğrenme hedefi
+      description: Oyuncu bölüm sonunda hangi kararı gerekçesiyle açıklayabilmeli?
+    validations:
+      required: true
+  - type: textarea
+    id: rules
+    attributes:
+      label: Palet ve kurallar

@@ -1,0 +1,157 @@
+{
+  "format_version": 1,
+  "id": "invoice-single-responsibility",
+  "title": "Fatura sınıfını bölmek",
+  "learning_goal": "Tek sorumluluk ilkesini, bir sınıfın değişmek için tek bir nedeni olması, yani tek bir kişi ya da ekibe hizmet etmesi olarak yorumlayabilmek; bir metodun hangi sınıfa ait olduğuna, onu kimin değiştirmek isteyeceğine bakarak karar verebilmek.",
+  "case_text": "Kuzey Sahnesi'nde her bilet satışından sonra bir fatura üretiliyor. Bu işi yıllardır tek bir sınıf yapıyor: **Invoice**. Sınıf tutarı hesaplıyor, PDF sayfasını çiziyor, faturayı veritabanına yazıyor ve geçmiş faturaları arıyor. Kod kısa olduğu sürece kimse bunu sorun etmedi. Bugün sınıf bin iki yüz satır ve son bir yılda kırk üç kez değişti.\n\nOcak ayında **KDV oranı** değişti. Muhasebeden Elif'in isteğiyle oran güncellendi ve aynı gün tutarı yuvarlayan ortak bir yardımcı metot da düzeltildi. Ertesi sabah tasarım ekibi PDF'lerdeki sütunların kaydığını fark etti: **sayfa düzeni** de aynı yuvarlama metodunu kullanıyormuş. İki hafta sonra veritabanı ekibi fatura tablosuna bir sütun ekledi; bu kez tutar hesabındaki bir sorgu bozuldu ve on iki fatura sıfır liralık çıktı. Her değişiklik, onu istemeyen bir ekibin işini bozuyordu. Her olaydan sonra aynı soru soruldu: \"Bu değişikliği kim istedi, kimin işi bozuldu?\" Yanıtta her seferinde iki farklı ekip vardı.\n\nYazılım ekibinden Burcu, sorunun kaynağını tek bir cümleyle anlattı: \"Bu sınıfın **değişmek için üç ayrı nedeni** var, çünkü üç ayrı ekip ondan bir şey istiyor.\" **Tek sorumluluk ilkesine** göre bir sınıfın ==değişmek için yalnızca bir nedeni olmalı==. Buradaki neden, bir kod satırı değil; ==o sınıftan değişiklik isteyen kişi ya da ekip==. Burcu bir örnek de verdi: tutar hesabı ile sayfa düzeni aynı sınıfta durdukça muhasebe ile tasarım ekibi aynı dosyada birbirinin değişikliğini bekliyor. Geçen yıl iki ekibin aynı hafta yaptığı değişiklikler birbirine karışmış, birleştirme bir gün sürmüştü. Ekip, Invoice sınıfını her biri tek bir ekibe hizmet eden **üç sınıfa** bölmeye karar verdi.\n\nToplamın nasıl hesaplandığına ==muhasebe karar veriyor==. KDV oranı değiştiğinde değişiklik isteğini ==yine muhasebe getiriyor==. Muhasebe yılda birkaç kez yeni bir vergi istisnası da istiyor. Elif, bu işlerin yeni sınıfta yan yana durmasını istedi; bir oran değişikliğinin yalnızca onun ekibinin kodunu değiştirmesi gerekiyor.\n\nSayfa düzeni ==tasarım ekibinin işi==; Pınar her yıl yeni bir kurumsal şablon getiriyor. Logo da ==şablonla birlikte değişiyor==, geçen yıl iki kez değişti. Tasarım ekibi yazdırılabilir bir sürüm üzerinde de çalışıyor. Pınar'ın tek isteği, yeni bir şablonun tutar hesabına dokunmadan yayına alınabilmesi.\n\nFaturaların nerede ve nasıl saklandığına ise ==veritabanı ekibi karar veriyor==. Hakan'ın ekibi gelecek yıl faturaları ayrı bir arşiv veritabanına taşımayı planlıyor; kayıt ve okuma kodunun tek bir sınıfta toplanması bu taşımayı çok kolaylaştıracak. Toplantıda en çok tartışılan konu **aylık rapor** oldu. Raporu muhasebe kullanıyor, bu yüzden biri aylık faturaları getiren metodu hesaplama sınıfına koymayı önerdi. Hakan itiraz etti: rakamları muhasebe okuyor ama faturaları hangi tablodan, hangi dizinle getireceğini bilen onun ekibi. Aylık rapor için faturaları okuyan sorgu da ==Hakan'ın ekibinin sorumluluğunda==.\n\nSon tartışma e-posta üzerineydi. Eski sınıfta faturayı müşteriye gönderen bir metot da vardı ve bu metodu yeni sınıflardan birine taşımak kolay görünüyordu. Ancak e-posta şablonlarını, gönderim saatlerini ve hata durumlarını **bildirim ekibi** yönetiyor; bu da ==dördüncü bir değişme nedeni== demek. Fatura sınıfları e-posta ==göndermeyecek==; bunun için bildirim servisi zaten var.\n\nÜç yeni sınıf oluşturuldu ama henüz boş; adları, hizmet ettikleri ekiplerin işini anlatıyor. Burcu, her sınıfın başına onu isteyen ekibin adını yazmayı da önerdi. Eksik olan, eski sınıftaki metotların doğru sınıflara dağıtılması.",
+  "task": "Eski Invoice sınıfının metotlarını yeni sınıflara dağıt. Bir sınıfın içindeki sıra önemli değil. Her bileşenden en fazla bir örnek kullan.",
+  "topic": "design-principles",
+  "difficulty": "beginner",
+  "palette": [
+    {
+      "id": "calculate-subtotal",
+      "name": "Calculate Subtotal",
+      "description": "Biletlerin fiyatlarını toplar.",
+      "max_instances": 1
+    },
+    {
+      "id": "find-invoices-by-month",
+      "name": "Find Invoices By Month",
+      "description": "Bir ayın faturalarını getirir.",
+      "max_instances": 1
+    },
+    {
+      "id": "render-page-layout",
+      "name": "Render Page Layout",
+      "description": "Faturanın sayfa düzenini çizer.",
+      "max_instances": 1
+    },
+    {
+      "id": "send-invoice-email",
+      "name": "Send Invoice Email",
+      "description": "Faturayı müşteriye e-postayla gönderir.",
+      "max_instances": 1
+    },
+    {
+      "id": "apply-vat",
+      "name": "Apply VAT",
+      "description": "Tutara KDV ekler.",
+      "max_instances": 1
+    },
+    {
+      "id": "save-invoice",
+      "name": "Save Invoice",
+      "description": "Faturayı veritabanına yazar.",
+      "max_instances": 1
+    },
+    {
+      "id": "add-company-logo",
+      "name": "Add Company Logo",
+      "description": "Sayfaya şirket logosunu yerleştirir.",
+      "max_instances": 1
+    }
+  ],
+  "zones": [
+    {
+      "id": "calculator",
+      "name": "InvoiceCalculator",
+      "description": "Sınıf"
+    },
+    {
+      "id": "renderer",
+      "name": "InvoicePdfRenderer",
+      "description": "Sınıf"
+    },
+    {
+      "id": "repository",
+      "name": "InvoiceRepository",
+      "description": "Sınıf"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "K1",
+      "type": "placed_in",
+      "block": "calculate-subtotal",
+      "zone": "calculator",
+      "messages": {
+        "satisfied": "Toplam hesabı muhasebeye hizmet eden sınıfta.",
+        "pending": "Toplam hesabı tasarımdan çıktı.",
+        "violated": "Toplam hesabı muhasebenin kararı; başka bir sınıfta durursa o sınıfın ikinci bir değişme nedeni oluyor."
+      },
+      "condition": "Toplamın nasıl hesaplandığına muhasebe karar veriyor."
+    },
+    {
+      "id": "K2",
+      "type": "placed_in",
+      "block": "apply-vat",
+      "zone": "calculator",
+      "messages": {
+        "satisfied": "KDV hesabı muhasebenin sınıfında; oran değişikliği yalnızca bu sınıfı değiştiriyor.",
+        "pending": "KDV hesabı tasarımdan çıktı.",
+        "violated": "KDV muhasebenin isteğiyle değişiyor; başka bir sınıfta durursa ocaktaki gibi bir oran değişikliği o sınıfın işini bozabilir."
+      },
+      "condition": "KDV oranı değiştiğinde değişiklik isteğini yine muhasebe getiriyor."
+    },
+    {
+      "id": "K3",
+      "type": "placed_in",
+      "block": "render-page-layout",
+      "zone": "renderer",
+      "messages": {
+        "satisfied": "Sayfa düzeni tasarım ekibine hizmet eden sınıfta.",
+        "pending": "Sayfa düzeni tasarımdan çıktı.",
+        "violated": "Sayfa düzeni tasarım ekibinin isteğiyle değişiyor; başka bir sınıfta durursa yeni şablon o sınıfın asıl işine dokunuyor."
+      },
+      "condition": "Sayfa düzeni tasarım ekibinin işi; Pınar her yıl yeni bir kurumsal şablon getiriyor."
+    },
+    {
+      "id": "K4",
+      "type": "placed_in",
+      "block": "add-company-logo",
+      "zone": "renderer",
+      "messages": {
+        "satisfied": "Logo şablonla aynı sınıfta; birlikte değişenler birlikte duruyor.",
+        "pending": "Logo tasarımdan çıktı.",
+        "violated": "Logo şablonla birlikte değişiyor; ayrı bir sınıfa konursa her şablon değişikliği iki sınıfı birden değiştiriyor."
+      },
+      "condition": "Logo da şablonla birlikte değişiyor, geçen yıl iki kez değişti."
+    },
+    {
+      "id": "K5",
+      "type": "placed_in",
+      "block": "save-invoice",
+      "zone": "repository",
+      "messages": {
+        "satisfied": "Kayıt işi veritabanı ekibine hizmet eden sınıfta.",
+        "pending": "Fatura kaydı tasarımdan çıktı.",
+        "violated": "Kaydın nasıl yapıldığı veritabanı ekibinin kararı; başka bir sınıfta durursa arşiv taşıması o sınıfı da değiştiriyor."
+      },
+      "condition": "Faturaların nerede ve nasıl saklandığına ise veritabanı ekibi karar veriyor."
+    },
+    {
+      "id": "K6",
+      "type": "placed_in",
+      "block": "find-invoices-by-month",
+      "zone": "repository",
+      "messages": {
+        "satisfied": "Aylık sorgu veritabanı ekibinin sınıfında; raporu muhasebe okusa da sorguyu değiştiren Hakan'ın ekibi.",
+        "pending": "Aylık fatura sorgusu tasarımdan çıktı.",
+        "violated": "Raporu muhasebe kullanıyor ama sorguyu değiştiren veritabanı ekibi; bu metot başka bir sınıfta durursa o sınıfın ikinci bir değişme nedeni oluyor."
+      },
+      "condition": "Aylık rapor için faturaları okuyan sorgu da Hakan'ın ekibinin sorumluluğunda."
+    }
+  ],
+  "restrictions": [
+    {
+      "id": "no-email-in-invoice",
+      "type": "forbidden",
+      "block": "send-invoice-email",
+      "messages": {
+        "violated": "E-posta göndermek bildirim ekibinin işi; fatura sınıflarına dördüncü bir değişme nedeni ekliyor.",
+        "resolved": "E-posta gönderimini çıkararak ihlali giderdin."
+      },
+      "condition": "Fatura sınıfları e-posta göndermeyecek; bunun için bildirim servisi zaten var."
+    }
+  ]
+}

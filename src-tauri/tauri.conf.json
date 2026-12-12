@@ -1,0 +1,57 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "System Wright II",
+  "mainBinaryName": "system-wright-ii",
+  "identifier": "io.github.buraksenyurt.systemwrighttwo",
+  "build": {
+    "frontendDist": "../crates/web/dist",
+    "devUrl": "http://127.0.0.1:8080",
+    "beforeDevCommand": { "script": "trunk serve", "cwd": "../crates/web", "wait": false },
+    "beforeBuildCommand": { "script": "trunk build --release", "cwd": "../crates/web" }
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "System Wright II",
+        "width": 1400,
+        "height": 900,
+        "minWidth": 1024,
+        "minHeight": 640
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "publisher": "Burak Selim Senyurt",
+    "copyright": "Copyright (c) 2026 Burak Selim Senyurt",
+    "license": "MIT",
+    "licenseFile": "../LICENSE",
+    "category": "Education",
+    "shortDescription": "Sistem tasarımı pratiği için bulmaca oyunu",
+    "longDescription": "Bir vakadaki gereksinimleri okuyup blokları doğru yere ve sıraya koyarak çalışan bir sistem tasarımı kurduğun eğitsel bulmaca oyunu. Çevrimdışı oynanır.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "signingIdentity": "-"
+    },
+    "windows": {
+      "wix": {
+        "language": "tr-TR"
+      },
+      "nsis": {
+        "languages": [
+          "Turkish"
+        ]
+      }
+    }
+  }
+}

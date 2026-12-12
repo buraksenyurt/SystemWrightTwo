@@ -1,0 +1,66 @@
+{
+  "scenario": "ticket-launch.json",
+  "solutions": [
+    {
+      "name": "Kota, kimlik doğrulama, yönlendirme",
+      "design": {
+        "request-chain": [
+          "ip-rate-limiter",
+          "authentication",
+          "route-to-ticket-service"
+        ]
+      },
+      "score": 50
+    }
+  ],
+  "mistakes": [
+    {
+      "name": "Kimlik doğrulama kotadan önce",
+      "why": "Kota dışı istekler de kimlik hizmetine ulaşıyor; vaka kotanın kimlik hizmetine çağrı yapılmadan önce uygulanmasını istiyor.",
+      "design": {
+        "request-chain": [
+          "authentication",
+          "ip-rate-limiter",
+          "route-to-ticket-service"
+        ]
+      },
+      "score": 25,
+      "broken": [
+        "K4"
+      ]
+    },
+    {
+      "name": "Ortak yanıt önbelleği eklenmiş",
+      "why": "Yanıt kişiye özel ve saniyeler içinde değişiyor; ortak önbellek bir kullanıcıya başkasının ya da eski bir durumun bilgisini gösterebilir.",
+      "design": {
+        "request-chain": [
+          "ip-rate-limiter",
+          "authentication",
+          "shared-response-cache",
+          "route-to-ticket-service"
+        ]
+      },
+      "score": 45,
+      "broken": [
+        "no-shared-cache"
+      ]
+    },
+    {
+      "name": "Kimlik doğrulamasız yönlendirme ve ağ geçidinde yeniden deneme",
+      "why": "Doğrulanmamış istekler hesaba özel bilgileri sunan servise ulaşıyor; ağ geçidindeki yeniden denemeler zorlanan servisin yükünü katlıyor.",
+      "design": {
+        "request-chain": [
+          "ip-rate-limiter",
+          "route-to-ticket-service",
+          "retry",
+          "authentication"
+        ]
+      },
+      "score": 20,
+      "broken": [
+        "K5",
+        "no-gateway-retry"
+      ]
+    }
+  ]
+}

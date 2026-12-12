@@ -1,0 +1,6 @@
+# Always the latest stable Rust, locally and in CI. Cargo.toml's
+# `rust-version` records the stable release the code was last verified on.
+[toolchain]
+channel = "stable"
+components = ["rustfmt", "clippy"]
+targets = ["wasm32-unknown-unknown", "wasm32-wasip1"]

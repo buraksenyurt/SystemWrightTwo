@@ -1,0 +1,40 @@
+{
+  "format_version": 1,
+  "id": "catalog-page",
+  "title": "Kampanya gününde katalog sayfası",
+  "learning_goal": "Herkese açık ve sık okunan bir yanıtın ortak önbellekte tutulabileceğini, kimlik doğrulamanın burada gereksiz yük getirdiğini açıklayabilmek.",
+  "case_text": "Kampanya sabahı ürün kataloğu sayfası herkese açık ve her ziyaretçiye aynı yanıtı veriyor. Katalog servisi yavaş; aynı yanıtı tekrar tekrar üretmesi gereksiz. Yanıtı katalog servisi üretiyor. Sayfa için kimlik doğrulama gerekmiyor. Ekip uç katmanda tek bir kota denetimi istiyor.",
+  "task": "Okuma yolunu ve uç katmanı kur.",
+  "palette": [
+    { "id": "response-cache", "name": "Shared Response Cache", "description": "Yanıtı ortak önbelleğe alır.", "max_instances": 1 },
+    { "id": "route-to-catalog", "name": "Route to Catalog Service", "description": "İsteği katalog servisine iletir.", "max_instances": 1 },
+    { "id": "authentication", "name": "Authentication", "description": "Kullanıcının kimliğini doğrular.", "max_instances": 1 },
+    { "id": "rate-limiter", "name": "IP Rate Limiter", "description": "İstemci IP'sine göre kotayı denetler." }
+  ],
+  "zones": [
+    { "id": "edge", "name": "Uç katman", "accepts": ["rate-limiter"] },
+    { "id": "read-path", "name": "Okuma yolu" }
+  ],
+  "requirements": [
+    { "id": "C1", "type": "present", "block": "response-cache", "zone": "read-path",
+      "messages": { "satisfied": "Ortak önbellek aynı yanıtı herkese sunuyor.", "pending": "Önbellek okuma yolundan çıktı." },
+      "condition": "her ziyaretçiye aynı yanıtı veriyor" },
+    { "id": "C2", "type": "present", "block": "route-to-catalog", "zone": "read-path",
+      "messages": { "satisfied": "Yönlendirmeyi ekledin.", "pending": "Yönlendirme okuma yolundan çıktı." },
+      "condition": "Yanıtı katalog servisi üretiyor." },
+    { "id": "C3", "type": "before", "first": "response-cache", "then": "route-to-catalog", "zone": "read-path",
+      "messages": { "satisfied": "Önbellekteki yanıt servise gitmeden dönüyor.", "pending": "Önbellek ile yönlendirme arasındaki sıra henüz değerlendirilemiyor.", "violated": "Her istek önce yavaş servise gidiyor." },
+      "condition": "aynı yanıtı tekrar tekrar üretmesi gereksiz" },
+    { "id": "C4", "type": "present", "block": "rate-limiter", "zone": "edge",
+      "messages": { "satisfied": "Uç katmanda kota denetimi var.", "pending": "Uç katmanda kota denetimi yok." },
+      "condition": "Ekip uç katmanda tek bir kota denetimi istiyor." }
+  ],
+  "restrictions": [
+    { "id": "no-auth", "type": "forbidden", "block": "authentication",
+      "messages": { "violated": "Katalog herkese açık; kimlik doğrulama gereksiz yük getiriyor.", "resolved": "Gereksiz kimlik doğrulamayı kaldırdın." },
+      "condition": "Sayfa için kimlik doğrulama gerekmiyor." },
+    { "id": "one-limiter", "type": "at_most", "block": "rate-limiter", "max": 1,
+      "messages": { "violated": "İkinci bir kota denetimi yalnızca gecikme ekliyor.", "resolved": "Fazladan kota denetimini kaldırdın." },
+      "condition": "Ekip uç katmanda tek bir kota denetimi istiyor." }
+  ]
+}

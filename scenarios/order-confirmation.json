@@ -1,0 +1,175 @@
+{
+  "format_version": 1,
+  "id": "order-confirmation",
+  "title": "Sipariş onayı",
+  "learning_goal": "Kullanıcının beklemesi gereken işi (kart tahsilatı) istek içinde, beklemesi gerekmeyen işleri (onay e-postası, fatura) bir mesaj kuyruğunun arkasında çalıştırmanın nedenini; yeniden denemenin kuyruğun arkasında neden güvenli, ödeme çağrısında ise neden tehlikeli olduğunu ve kişiye özel bir sipariş yanıtının neden ortak önbelleğe alınamayacağını açıklayabilmek.",
+  "case_text": "Kuzey Sahnesi'nin bilet satışı artık açılış trafiğini kaldırıyor, ama satın alma adımı yeni bir sorun çıkardı. Kullanıcı \"Satın al\" düğmesine bastığında ağ geçidi isteği sipariş akışına veriyor ve akış bitince kullanıcıya yanıt dönüyor. Bugünkü akışta **kartın tahsil edilmesi**, **onay e-postasının gönderilmesi** ve **faturanın üretilmesi** ==aynı istek içinde, art arda== yapılıyor. Her siparişten sonra kullanıcıya bir onay e-postası gönderiliyor. Muhasebe de her sipariş için bir PDF fatura istiyor.\n\nGeçen haftaki tiyatro satışında bu akış ilk kez yoğun trafik gördü. Kart tahsilatı ortalama bir saniyede bitiyordu; ödeme sağlayıcısı o gece hiç zorlanmadı. Ancak e-posta sağlayıcısı yük altında yavaşladı ve tek bir gönderim sekiz saniyeyi buldu; fatura üretimi de üç saniye ekledi. Kullanıcılar, ödemeleri çoktan alınmış olduğu halde on saniyeden uzun süre dönen bir çark izledi. Bazıları sayfayı kapattı, bazıları düğmeye bir kez daha bastı. Destek ekibine gelen şikâyetlerin çoğu aynı soruyu soruyordu: \"Param çekildi mi, siparişim oluştu mu?\" Bir kullanıcı, bankasının tahsilat bildirimi telefonuna düştüğünde sitenin hâlâ beklediğini yazmıştı.\n\nMuhasebeden Elif'in tablosu toplantının ilk konusuydu: o akşam kırk iki kullanıcının kartından aynı sipariş için ==iki kez para çekilmişti==. Bunların bir kısmı ikinci tıklamadan geliyordu. Geri kalanı ise ağ geçidinin, zaman aşımına uğrayan tahsilat çağrısını ==kendiliğinden tekrarlamasından==. Ödeme sağlayıcısı sonucu bildirmeden düşerse, paranın çekilip çekilmediği ancak ertesi günkü mutabakatta anlaşılabiliyor. Çift tahsilatların iadesi iki gün sürdü ve her biri ayrı bir şikâyet kaydı açtı. Elif'in isteği netti: \"Ödeme çağrısı hiçbir koşulda ==otomatik olarak tekrarlanmayacak==.\"\n\nÜrün sahibi Mert kullanıcı tarafını anlattı. Ekranındaki tabloya göre çarkı beş saniyeden uzun izleyenlerin üçte biri satın almayı yarıda bırakmıştı. Kullanıcı ödemenin sonucunu sayfadan ayrılmadan görmeli; kartı reddedildiyse hemen başka bir kart deneyebilmeli. Bu yüzden tahsilat, ==yanıt dönmeden önce tamamlanmak zorunda==. Buna karşılık e-postayı ve faturayı ==kimse o saniyede beklemiyor==. Kullanıcıların çoğu onay e-postasını dakikalar sonra açıyor. Fatura ise hesap sayfasından istendiğinde indiriliyor.\n\nAltyapı ekibinden Deniz bir **mesaj kuyruğu** önerdi. Akıştaki adımlar sırayla çalışıyor. Kuyruktan önceki adımlar isteğin içinde, ==kullanıcı beklerken== çalışıyor; kuyruktan sonra gelen adımlar ise ==kullanıcıya yanıt döndükten sonra== arka planda. Kuyruğa giren iş kaybolmuyor; arka plandaki işçiler onu kendi hızlarında alıp tamamlıyor. Yoğun dakikalarda kuyruk uzasa bile satın alma isteği beklemiyor. Deniz'in özeti kısaydı: \"Kullanıcının beklemesi gerekmeyen her iş kuyruğun arkasına geçsin.\"\n\nE-posta sağlayıcısı zaman zaman geçici hatalar da döndürüyor. Geçen hafta gönderimlerin yaklaşık yüzde ikisi ilk denemede başarısız oldu ve bu kullanıcılar onay e-postası hiç almadı. Fatura servisi de bakım sırasında birkaç dakika yanıt vermeyebiliyor. Başarısız e-posta ve fatura işleri ==kuyruğun arkasında yeniden denenmeli==. Orada bir işi tekrarlamak ==güvenli==: aynı e-posta iki kez gitse bile kimsenin kartından iki kez para çekilmiyor.\n\nToplantının sonunda biri, sipariş yanıtlarını ağ geçidinde **ortak bir önbellekte** tutmayı önerdi; düğmeye ikinci kez basan kullanıcıya önceki yanıt gösterilebilirdi. Mert itiraz etti: yanıt kullanıcının kendi kartını, koltuklarını ve tutarını içeriyor. Ortak bir önbellek bu bilgiyi başka bir kullanıcıya gösterebilir. Sipariş yanıtları ortak bir önbellekte ==tutulmayacak==.\n\nBir sonraki satışa üç gün var. **Sabit giriş noktası** hazır ve her satın alma isteği oradan geçiyor. Ekip, aynı hataları tekrarlamamak için akışı baştan kuruyor. Eksik olan, giriş noktasından sonra çalışacak sipariş akışı.",
+  "task": "Sabit giriş noktasından sonra çalışacak sipariş akışını kur. Her bileşenden en fazla bir örnek kullan.",
+  "topic": "async",
+  "difficulty": "intermediate",
+  "palette": [
+    {
+      "id": "charge-payment",
+      "name": "Charge Payment",
+      "description": "Kartı tahsil eder ve sonucu bildirir.",
+      "max_instances": 1
+    },
+    {
+      "id": "message-queue",
+      "name": "Message Queue",
+      "description": "İsteği daha sonra işlenmek üzere kuyruğa koyar.",
+      "max_instances": 1
+    },
+    {
+      "id": "send-confirmation-email",
+      "name": "Send Confirmation Email",
+      "description": "Onay e-postasını gönderir.",
+      "max_instances": 1
+    },
+    {
+      "id": "generate-invoice",
+      "name": "Generate Invoice",
+      "description": "Siparişin PDF faturasını üretir.",
+      "max_instances": 1
+    },
+    {
+      "id": "retry",
+      "name": "Retry",
+      "description": "Başarısız çağrıyı yeniden dener.",
+      "max_instances": 1
+    },
+    {
+      "id": "shared-response-cache",
+      "name": "Shared Response Cache",
+      "description": "Yanıtı ortak önbelleğe alır.",
+      "max_instances": 1
+    }
+  ],
+  "zones": [
+    {
+      "id": "order-flow",
+      "name": "Sipariş akışı"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "K1",
+      "type": "present",
+      "block": "charge-payment",
+      "zone": "order-flow",
+      "messages": {
+        "satisfied": "Kart tahsilatını ekledin.",
+        "pending": "Kart tahsilatı akıştan çıktı."
+      },
+      "condition": "Kullanıcı ödemenin sonucunu sayfadan ayrılmadan görmeli; kartı reddedildiyse hemen başka bir kart deneyebilmeli."
+    },
+    {
+      "id": "K2",
+      "type": "present",
+      "block": "message-queue",
+      "zone": "order-flow",
+      "messages": {
+        "satisfied": "Mesaj kuyruğunu ekledin.",
+        "pending": "Mesaj kuyruğu akıştan çıktı."
+      },
+      "condition": "Kullanıcının beklemesi gerekmeyen her iş kuyruğun arkasına geçsin."
+    },
+    {
+      "id": "K3",
+      "type": "present",
+      "block": "send-confirmation-email",
+      "zone": "order-flow",
+      "messages": {
+        "satisfied": "Onay e-postasını ekledin.",
+        "pending": "Onay e-postası akıştan çıktı."
+      },
+      "condition": "Her siparişten sonra kullanıcıya bir onay e-postası gönderiliyor."
+    },
+    {
+      "id": "K4",
+      "type": "present",
+      "block": "generate-invoice",
+      "zone": "order-flow",
+      "messages": {
+        "satisfied": "Fatura üretimini ekledin.",
+        "pending": "Fatura üretimi akıştan çıktı."
+      },
+      "condition": "Muhasebe de her sipariş için bir PDF fatura istiyor."
+    },
+    {
+      "id": "K5",
+      "type": "present",
+      "block": "retry",
+      "zone": "order-flow",
+      "messages": {
+        "satisfied": "Geçici hatalar için yeniden denemeyi ekledin.",
+        "pending": "Yeniden deneme akıştan çıktı."
+      },
+      "condition": "Başarısız e-posta ve fatura işleri kuyruğun arkasında yeniden denenmeli."
+    },
+    {
+      "id": "K6",
+      "type": "before",
+      "first": "charge-payment",
+      "then": "message-queue",
+      "zone": "order-flow",
+      "messages": {
+        "satisfied": "Tahsilat kullanıcı beklerken yapılıyor; sonucu hemen görüyor.",
+        "pending": "Tahsilat ile kuyruk arasındaki sıra henüz değerlendirilemiyor.",
+        "violated": "Tahsilat kuyruğun arkasında kaldı; kullanıcı ödemenin sonucunu göremeden yanıt alıyor."
+      },
+      "condition": "Bu yüzden tahsilat, yanıt dönmeden önce tamamlanmak zorunda."
+    },
+    {
+      "id": "K7",
+      "type": "before",
+      "first": "message-queue",
+      "then": "send-confirmation-email",
+      "zone": "order-flow",
+      "messages": {
+        "satisfied": "Onay e-postası artık kullanıcıyı bekletmeden arka planda gidiyor.",
+        "pending": "Kuyruk ile onay e-postası arasındaki sıra henüz değerlendirilemiyor.",
+        "violated": "Onay e-postası hâlâ isteğin içinde; yavaş bir gönderim kullanıcıyı bekletiyor."
+      },
+      "condition": "Kullanıcıların çoğu onay e-postasını dakikalar sonra açıyor."
+    },
+    {
+      "id": "K8",
+      "type": "before",
+      "first": "message-queue",
+      "then": "generate-invoice",
+      "zone": "order-flow",
+      "messages": {
+        "satisfied": "Fatura artık arka planda üretiliyor.",
+        "pending": "Kuyruk ile fatura arasındaki sıra henüz değerlendirilemiyor.",
+        "violated": "Fatura hâlâ isteğin içinde üretiliyor; kullanıcı onu beklemek zorunda kalıyor."
+      },
+      "condition": "Fatura ise hesap sayfasından istendiğinde indiriliyor."
+    },
+    {
+      "id": "K9",
+      "type": "before",
+      "first": "message-queue",
+      "then": "retry",
+      "zone": "order-flow",
+      "messages": {
+        "satisfied": "Yeniden deneme yalnızca kuyruğun arkasındaki işlere uygulanıyor; tahsilat tekrarlanmıyor.",
+        "pending": "Kuyruk ile yeniden deneme arasındaki sıra henüz değerlendirilemiyor.",
+        "violated": "Yeniden deneme isteğin içinde; zaman aşımına uğrayan tahsilat tekrarlanıp karttan iki kez para çekilebilir."
+      },
+      "condition": "Ödeme çağrısı hiçbir koşulda otomatik olarak tekrarlanmayacak."
+    }
+  ],
+  "restrictions": [
+    {
+      "id": "no-shared-cache",
+      "type": "forbidden",
+      "block": "shared-response-cache",
+      "messages": {
+        "violated": "Sipariş yanıtı kullanıcının kartını, koltuklarını ve tutarını içeriyor. Ortak önbellek vaka koşulunu ihlal ediyor.",
+        "resolved": "Ortak önbelleği kaldırarak ihlali giderdin."
+      },
+      "condition": "Sipariş yanıtları ortak bir önbellekte tutulmayacak."
+    }
+  ]
+}

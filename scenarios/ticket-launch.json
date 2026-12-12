@@ -1,0 +1,147 @@
+{
+  "format_version": 1,
+  "id": "ticket-launch",
+  "title": "Bilet satışında açılış trafiği",
+  "learning_goal": "Kota denetimini kimlik doğrulamadan önce koymanın kimlik hizmetini kota dışı trafikten nasıl koruduğunu; hesaba özel ve anlık bir yanıtın neden ortak önbelleğe alınamayacağını, bu uç noktada asenkron işleme ve ağ geçidi seviyesinde yeniden denemenin neden uygun olmadığını açıklayabilmek.",
+  "case_text": "Kuzey Sahnesi'nin yaz konserinin biletleri cuma sabahı saat 10.00'da satışa açılacak. Geçen ayki satışta ekip zor bir sabah geçirmişti. Bu kez aynı hataları tekrarlamamak için **ağ geçidindeki istek zincirini** baştan kuruyor.\n\nGeçen satışın ilk dakikalarında trafik, olağan günlerin kırk katına çıkmıştı. Kayıtlar incelendiğinde yükün büyük kısmının küçük bir istemci grubundan geldiği görüldü: bazı botlar ve hatalı yazılmış betikler, **tek bir IP adresinden** saniyede yüzlerce istek gönderiyordu. Ağ geçidi bu isteklerin her biri için önce **kimlik hizmetine** gidip kullanıcının oturum belirtecini doğrulatıyordu. Kimlik hizmeti bu yükü kaldıramadı. Satış açıldıktan üç dakika sonra **bağlantı havuzu** doldu ve yanıt süreleri saniyeleri buldu. Sırada bekleyen gerçek kullanıcılar da giriş yapamaz hale geldi; sistem ancak yirminci dakikada, botların çoğu vazgeçtiğinde toparlandı.\n\nDestek ekibi o sabah yüzlerce şikâyet aldı. Şikâyetlerin neredeyse hepsi aynıydı: kullanıcılar sayfayı yenileyip duruyor, ama \"Biletlerim\" ekranı ya çok geç açılıyor ya da hiç açılmıyordu. Bir kullanıcı, on dakikada sayfayı otuz kez yenilediğini yazmıştı. Oysa **bilet servisinin** kendisi o dakikalarda rahattı; isteklerin çoğu ona hiç ulaşamadan kimlik hizmetinde bekliyordu.\n\nKimlik ekibinden Selin'in toplantıya getirdiği not kısaydı: \"Kimlik hizmetine ulaşan her istek bize bir maliyet. ==Zaten reddedeceğiniz trafiği bize hiç göndermeyin.==\"\n\nEkip bu nedenle her istemci IP'si için **dakikalık bir kota** tanımladı. Kotanın kullanıcı hesabına göre değil IP'ye göre tutulmasının bir nedeni var: isteğin hangi kullanıcıya ait olduğu ancak kimlik doğrulandıktan sonra bilinebiliyor, IP adresi ise istek ağ geçidine ulaştığı anda belli. Kotayı aşan istekler ağ geçidinde ==hemen reddedilecek== ve kimlik hizmetine ==hiç ulaşmayacak==. Kota içinde kalan isteklerde ise kullanıcının kimliği ==doğrulanmalı==, çünkü bu uç noktanın sunduğu bilgi herkese açık değil.\n\nSöz konusu uç nokta \"Biletlerim\" sayfasını besliyor. Kullanıcı burada sepetindeki biletleri, ödeme durumunu ve kendisine ayrılan koltukları görüyor. Bu bilgileri bilet servisi üretiyor. Servis, kendisine gelen her isteğin doğrulanmış bir kullanıcıya ait olduğunu varsayıyor ve kimliği ==kendisi yeniden denetlemiyor==. Güvenlik ekibi bu varsayımı her denetimde hatırlatıyor. Doğrulanmamış bir isteğin servise ulaşması, başka birinin hesabına ait bilgilerin açığa çıkması anlamına gelebilir.\n\nToplantıda yükü azaltmak için üç öneri daha masaya geldi.\n\nİlk öneri, bilet servisinin yanıtlarını ağ geçidinde **ortak bir önbellekte** tutmaktı. Ürün sahibi Mert bu fikre hemen karşı çıktı. Yanıt her kullanıcıya özel ve koltuk ayırma süresi dolduğunda saniyeler içinde değişiyor. Ortak bir önbellek, bir kullanıcıya başka birinin biletlerini ya da birkaç saniye önceki durumu gösterebilir. Bu akışta ortak yanıt önbelleği ==kullanılmayacak==.\n\nİkinci öneri, istekleri bir **kuyruğa** alıp bilet servisinin onları kendi hızında işlemesiydi. Ancak kullanıcı \"Biletlerim\" sayfasını açtığında yanıtı o anda görmek istiyor. \"İsteğiniz alındı, daha sonra tekrar bakın\" demek bu sayfa için kabul edilemez. Ekip bu uç noktada ==asenkron işlemeye izin vermiyor==.\n\nÜçüncü öneri, bilet servisine yapılan çağrı başarısız olduğunda ağ geçidinin isteği otomatik olarak **yeniden denemesiydi**. Altyapı ekibinden Deniz, geçen satışın grafiklerini açarak itiraz etti: servis zaten zorlanırken ağ geçidinin yaptığı her yeniden deneme yükü katlamış ve toparlanmayı geciktirmişti. Yeniden deneme kararı istemciye bırakılacak. Ağ geçidi seviyesinde yeniden deneme ==olmayacak==.\n\nSatış sabahına iki gün kaldı. **Sabit giriş noktası** hazır ve gelen her istek oradan geçiyor. Zincirdeki adımlar isteği sırayla işliyor: bir adım isteği reddederse, ==arkasındaki adımlar onu hiç görmüyor==. Eksik olan, giriş noktasından sonra çalışacak istek zinciri.",
+  "task": "Sabit giriş noktasından sonra çalışacak istek zincirini kur. Her bileşenden en fazla bir örnek kullan.",
+  "topic": "traffic",
+  "difficulty": "beginner",
+  "palette": [
+    {
+      "id": "ip-rate-limiter",
+      "name": "IP Rate Limiter",
+      "description": "İstemci IP’sine göre kotayı denetler.",
+      "max_instances": 1
+    },
+    {
+      "id": "authentication",
+      "name": "Authentication",
+      "description": "Kullanıcının kimliğini doğrular.",
+      "max_instances": 1
+    },
+    {
+      "id": "route-to-ticket-service",
+      "name": "Route to Ticket Service",
+      "description": "İsteği bilet servisine iletir.",
+      "max_instances": 1
+    },
+    {
+      "id": "shared-response-cache",
+      "name": "Shared Response Cache",
+      "description": "Yanıtı ortak önbelleğe alır.",
+      "max_instances": 1
+    },
+    {
+      "id": "message-queue",
+      "name": "Message Queue",
+      "description": "İsteği daha sonra işlenmek üzere kuyruğa koyar.",
+      "max_instances": 1
+    },
+    {
+      "id": "retry",
+      "name": "Retry",
+      "description": "Başarısız çağrıyı ağ geçidinde yeniden dener.",
+      "max_instances": 1
+    }
+  ],
+  "zones": [
+    {
+      "id": "request-chain",
+      "name": "İstek zinciri"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "K1",
+      "type": "present",
+      "block": "ip-rate-limiter",
+      "zone": "request-chain",
+      "messages": {
+        "satisfied": "Kota denetimi eklendi.",
+        "pending": "Kota denetimi zincirden çıktı."
+      },
+      "condition": "Ekip bu nedenle her istemci IP'si için dakikalık bir kota tanımladı."
+    },
+    {
+      "id": "K2",
+      "type": "present",
+      "block": "authentication",
+      "zone": "request-chain",
+      "messages": {
+        "satisfied": "Hesaba özel bilgilere erişim için kimlik denetimini ekledin.",
+        "pending": "Kimlik denetimi zincirden çıktı."
+      },
+      "condition": "Kota içinde kalan isteklerde ise kullanıcının kimliği doğrulanmalı, çünkü bu uç noktanın sunduğu bilgi herkese açık değil."
+    },
+    {
+      "id": "K3",
+      "type": "present",
+      "block": "route-to-ticket-service",
+      "zone": "request-chain",
+      "messages": {
+        "satisfied": "Yönlendirmeyi ekledin.",
+        "pending": "Yönlendirme zincirden çıktı."
+      },
+      "condition": "Bu bilgileri bilet servisi üretiyor."
+    },
+    {
+      "id": "K4",
+      "type": "before",
+      "first": "ip-rate-limiter",
+      "then": "authentication",
+      "zone": "request-chain",
+      "messages": {
+        "satisfied": "Kota dışı istekler artık kimlik hizmetine ulaşmadan eleniyor.",
+        "pending": "Kota ile kimlik denetimi arasındaki sıra henüz değerlendirilemiyor.",
+        "violated": "Bu sırada kota dışı trafik hâlâ kimlik hizmetini meşgul ediyor."
+      },
+      "condition": "Kotayı aşan istekler ağ geçidinde hemen reddedilecek ve kimlik hizmetine hiç ulaşmayacak."
+    },
+    {
+      "id": "K5",
+      "type": "before",
+      "first": "authentication",
+      "then": "route-to-ticket-service",
+      "zone": "request-chain",
+      "messages": {
+        "satisfied": "Servise ulaşmadan önce kimlik denetimini sağladın.",
+        "pending": "Kimlik denetimi ile yönlendirme arasındaki sıra henüz değerlendirilemiyor.",
+        "violated": "Doğrulanmamış istekler bilet servisine ulaşıyor."
+      },
+      "condition": "Doğrulanmamış bir isteğin servise ulaşması, başka birinin hesabına ait bilgilerin açığa çıkması anlamına gelebilir."
+    }
+  ],
+  "restrictions": [
+    {
+      "id": "no-shared-cache",
+      "type": "forbidden",
+      "block": "shared-response-cache",
+      "messages": {
+        "violated": "Bu uç nokta kişiye özel yanıt veriyor. Ortak yanıt önbelleği vaka koşulunu ihlal ediyor.",
+        "resolved": "Ortak önbelleği kaldırarak ihlali giderdin."
+      },
+      "condition": "Bu akışta ortak yanıt önbelleği kullanılmayacak."
+    },
+    {
+      "id": "no-message-queue",
+      "type": "forbidden",
+      "block": "message-queue",
+      "messages": {
+        "violated": "Kullanıcı yanıtı o anda görmek istiyor. Bu uç noktada asenkron işlemeye izin yok.",
+        "resolved": "Kuyruğu kaldırarak ihlali giderdin."
+      },
+      "condition": "Ekip bu uç noktada asenkron işlemeye izin vermiyor."
+    },
+    {
+      "id": "no-gateway-retry",
+      "type": "forbidden",
+      "block": "retry",
+      "messages": {
+        "violated": "Ağ geçidindeki yeniden denemeler zorlanan servisin yükünü katlıyor.",
+        "resolved": "Yeniden denemeyi kaldırarak ihlali giderdin."
+      },
+      "condition": "Ağ geçidi seviyesinde yeniden deneme olmayacak."
+    }
+  ]
+}

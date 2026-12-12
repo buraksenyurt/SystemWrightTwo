@@ -1,0 +1,102 @@
+{
+  "scenario": "order-confirmation.json",
+  "solutions": [
+    {
+      "name": "Tahsilat, kuyruk, yeniden deneme, e-posta, fatura",
+      "design": {
+        "order-flow": [
+          "charge-payment",
+          "message-queue",
+          "retry",
+          "send-confirmation-email",
+          "generate-invoice"
+        ]
+      },
+      "score": 90
+    },
+    {
+      "name": "Kuyruğun arkasında farklı sıra",
+      "design": {
+        "order-flow": [
+          "charge-payment",
+          "message-queue",
+          "generate-invoice",
+          "send-confirmation-email",
+          "retry"
+        ]
+      },
+      "score": 90
+    }
+  ],
+  "mistakes": [
+    {
+      "name": "Tahsilat kuyruğun arkasında",
+      "why": "Kullanıcı ödemenin sonucunu sayfadan ayrılmadan görmeli; kuyruğun arkasındaki tahsilat yanıt döndükten sonra yapılır.",
+      "design": {
+        "order-flow": [
+          "message-queue",
+          "charge-payment",
+          "retry",
+          "send-confirmation-email",
+          "generate-invoice"
+        ]
+      },
+      "score": 65,
+      "broken": [
+        "K6"
+      ]
+    },
+    {
+      "name": "Onay e-postası isteğin içinde",
+      "why": "E-postayı kimse o saniyede beklemiyor; yavaş bir gönderim kullanıcıyı bekletir.",
+      "design": {
+        "order-flow": [
+          "charge-payment",
+          "send-confirmation-email",
+          "message-queue",
+          "retry",
+          "generate-invoice"
+        ]
+      },
+      "score": 65,
+      "broken": [
+        "K7"
+      ]
+    },
+    {
+      "name": "Yeniden deneme tahsilatın önünde",
+      "why": "Zaman aşımına uğrayan tahsilat tekrarlanır ve karttan iki kez para çekilebilir; ödeme çağrısı hiçbir koşulda otomatik olarak tekrarlanmamalı.",
+      "design": {
+        "order-flow": [
+          "retry",
+          "charge-payment",
+          "message-queue",
+          "send-confirmation-email",
+          "generate-invoice"
+        ]
+      },
+      "score": 65,
+      "broken": [
+        "K9"
+      ]
+    },
+    {
+      "name": "Ortak yanıt önbelleği eklenmiş",
+      "why": "Sipariş yanıtı kişiye özel; ortak önbellek bir kullanıcının kart ve koltuk bilgisini başkasına gösterebilir.",
+      "design": {
+        "order-flow": [
+          "charge-payment",
+          "message-queue",
+          "retry",
+          "send-confirmation-email",
+          "generate-invoice",
+          "shared-response-cache"
+        ]
+      },
+      "score": 85,
+      "broken": [
+        "no-shared-cache"
+      ]
+    }
+  ]
+}

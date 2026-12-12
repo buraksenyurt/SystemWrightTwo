@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>Spike: Blockly klavye erişimi</title>
+  <style>
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+    #workspace { position: absolute; inset: 0 0 40px 0; }
+    #chain { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; padding: 8px; box-sizing: border-box; background: #eee; }
+  </style>
+  <script src="node_modules/blockly/blockly.min.js"></script>
+</head>
+<body>
+  <div id="workspace"></div>
+  <div id="chain" aria-live="polite"></div>
+  <script>
+    // The sample chapter's palette, plus the fixed entry point.
+    const PALETTE = [
+      ['ip-rate-limiter', 'IP Rate Limiter', 'İstemci IP’sine göre kotayı denetler.'],
+      ['authentication', 'Authentication', 'Kullanıcının kimliğini doğrular.'],
+      ['route-to-ticket-service', 'Route to Ticket Service', 'İsteği bilet servisine iletir.'],
+      ['shared-response-cache', 'Shared Response Cache', 'Yanıtı ortak önbelleğe alır.'],
+      ['message-queue', 'Message Queue', 'İsteği daha sonra işlenmek üzere kuyruğa koyar.'],
+      ['retry', 'Retry', 'Başarısız çağrıyı ağ geçidinde yeniden dener.'],
+    ];
+
+    Blockly.defineBlocksWithJsonArray([
+      {
+        type: 'entry',
+        message0: 'Sabit giriş noktası',
+        nextStatement: 'step',
+        colour: 210,
+      },
+      ...PALETTE.map(([id, name, description]) => ({
+        type: id,
+        message0: name,
+        previousStatement: 'step',
+        nextStatement: 'step',
+        tooltip: description,
+        colour: 120,
+      })),
+    ]);
+
+    const workspace = Blockly.inject('workspace', {
+      toolbox: {
+        kind: 'flyoutToolbox',
+        contents: PALETTE.map(([id]) => ({ kind: 'block', type: id })),
+      },
+      trashcan: false,
+      sounds: false,
+      // "At most one of each": the editor disables a palette block once used.
+      maxInstances: Object.fromEntries(PALETTE.map(([id]) => [id, 1])),
+    });
+
+    const entry = workspace.newBlock('entry', 'entry');
+    entry.setDeletable(false);
+    entry.setMovable(false);
+    entry.initSvg();
+    entry.render();
+    entry.moveBy(220, 40);
+
+    // What the core would see: the chain after the entry point.
+    window.chain = () => {
+      const ids = [];
+      for (let block = entry.getNextBlock(); block; block = block.getNextBlock()) ids.push(block.type);
+      return ids;
+    };
+    window.looseBlocks = () =>
+      workspace.getTopBlocks(false).filter((b) => b.id !== 'entry').map((b) => b.type);
+
+    // Every non-UI event, to see how many a single keyboard action produces.
+    window.events = [];
+    workspace.addChangeListener((event) => {
+      if (event.isUiEvent) return;
+      window.events.push({ type: event.type, group: event.group, block: event.blockId ?? null,
+        newParent: event.newParentId ?? null, reason: event.reason ?? null });
+      document.getElementById('chain').textContent = 'Zincir: ' + window.chain().join(' → ');
+    });
+
+    window.workspace = workspace;
+  </script>
+</body>
+</html>

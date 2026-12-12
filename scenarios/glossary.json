@@ -1,0 +1,226 @@
+{
+  "format_version": 1,
+  "entries": [
+    {
+      "id": "api-gateway",
+      "term": "Ağ geçidi (API Gateway)",
+      "stems": [
+        "ağ geçi"
+      ],
+      "definition": "İstemcilerden gelen istekleri karşılayan tek giriş noktası. Kimlik doğrulama, kota ve yönlendirme gibi ortak işleri servislerin önünde, tek yerde yapar."
+    },
+    {
+      "id": "request-chain",
+      "term": "İstek zinciri",
+      "stems": [
+        "istek zincir"
+      ],
+      "definition": "Ağ geçidinde bir isteğin sırayla geçtiği adımlar. Bir adım isteği reddederse arkasındaki adımlar onu hiç görmez; bu yüzden adımların sırası, hangi işin hangi trafiği taşıdığını belirler."
+    },
+    {
+      "id": "entry-point",
+      "term": "Sabit giriş noktası",
+      "stems": [
+        "giriş noktas"
+      ],
+      "definition": "Gelen her isteğin ilk geçtiği, oyunda yerinden oynatılamayan başlangıç. Tasarladığın zincir ya da akış onun arkasına eklenir."
+    },
+    {
+      "id": "rate-limiting",
+      "term": "Kota (rate limiting)",
+      "stems": [
+        "kota"
+      ],
+      "definition": "Bir istemcinin belli bir sürede gönderebileceği istek sayısına konan sınır. Sınırı aşan istekler hemen reddedilir; böylece arkadaki servisler aşırı yükten korunur."
+    },
+    {
+      "id": "ip-address",
+      "term": "IP adresi",
+      "stems": [
+        "ip adres"
+      ],
+      "definition": "İsteğin geldiği makinenin ağ adresi. İstek ulaştığı anda bilinir; kullanıcının kim olduğunu bilmek ise kimlik doğrulamayı gerektirir."
+    },
+    {
+      "id": "authentication",
+      "term": "Kimlik doğrulama",
+      "stems": [
+        "kimlik hizmet",
+        "kimlik doğrula"
+      ],
+      "definition": "İsteğin gerçekten iddia ettiği kullanıcıdan geldiğini, örneğin oturum belirtecini denetleyerek kanıtlamak. Genellikle ayrı bir kimlik hizmetine sorulur ve her istek için bir maliyeti vardır."
+    },
+    {
+      "id": "connection-pool",
+      "term": "Bağlantı havuzu",
+      "stems": [
+        "bağlantı havuz"
+      ],
+      "definition": "Bir servisin aynı anda açık tutabildiği sınırlı sayıdaki bağlantı. Havuz dolunca yeni istekler sıra bekler ve yanıt süreleri hızla uzar."
+    },
+    {
+      "id": "service",
+      "term": "Servis",
+      "stems": [
+        "servis"
+      ],
+      "definition": "Belirli bir işi yapan ve ona ağ üzerinden istek gönderilen ayrı bir uygulama; örneğin biletleri ya da siparişleri yöneten servis."
+    },
+    {
+      "id": "cache",
+      "term": "Önbellek",
+      "stems": [
+        "önbelle"
+      ],
+      "definition": "Bir yanıtı ya da veriyi, yeniden üretmek yerine tekrar kullanmak için saklamak. Ortak bir önbellek herkese aynı yanıtı verir; kişiye özel ya da hızla değişen veri için uygun değildir."
+    },
+    {
+      "id": "message-queue",
+      "term": "Mesaj kuyruğu",
+      "stems": [
+        "mesaj kuyru",
+        "kuyru"
+      ],
+      "definition": "İşlerin sıraya bırakıldığı ve arka plandaki işçilerin onları kendi hızlarında aldığı ara katman. Kuyruğa giren iş kaybolmaz, ama sonucu kullanıcıya yanıt döndükten sonra hazır olur."
+    },
+    {
+      "id": "retry",
+      "term": "Yeniden deneme (retry)",
+      "stems": [
+        "yeniden dene"
+      ],
+      "definition": "Başarısız bir çağrıyı otomatik olarak tekrarlamak. Geçici hatalarda işe yarar; ama zorlanan bir servise yükü katlayabilir, tekrarlanması güvenli olmayan bir işi de iki kez yaptırabilir."
+    },
+    {
+      "id": "payment",
+      "term": "Tahsilat",
+      "stems": [
+        "tahsil"
+      ],
+      "definition": "Ödeme sağlayıcısı aracılığıyla karttan para çekilmesi. Sonucu belirsiz kalan bir tahsilatı tekrarlamak, aynı tutarın iki kez çekilmesine yol açabilir."
+    },
+    {
+      "id": "layered-architecture",
+      "term": "Katmanlı mimari",
+      "stems": [
+        "katmanlı",
+        "sunum, iş ve veri"
+      ],
+      "definition": "Uygulamayı sunum, iş ve veri erişimi gibi katmanlara ayırmak. Her katman yalnızca hemen altındakiyle konuşur ve onun nasıl çalıştığını değil, ondan ne istediğini bilir."
+    },
+    {
+      "id": "presentation-layer",
+      "term": "Sunum katmanı",
+      "stems": [
+        "sunum katman"
+      ],
+      "definition": "Dış dünyayla konuşan katman: isteği okur, biçimini denetler ve yanıtı istemcinin beklediği biçime çevirir. İş kuralı içermez."
+    },
+    {
+      "id": "business-layer",
+      "term": "İş katmanı",
+      "stems": [
+        "iş katman"
+      ],
+      "definition": "Uygulamanın kurallarının durduğu katman: hesaplamalar, sınırlar, kararlar. Hangi kanaldan gelinirse gelinsin aynı kuralı uygular; HTTP'den de veritabanından da habersizdir."
+    },
+    {
+      "id": "data-access-layer",
+      "term": "Veri erişim katmanı",
+      "stems": [
+        "veri erişim katman"
+      ],
+      "definition": "Verinin hangi tablolardan, nasıl okunup yazıldığını bilen katman. Üstündeki katmanlar ondan yalnızca veriyi ister."
+    },
+    {
+      "id": "controller",
+      "term": "Denetleyici (controller)",
+      "stems": [
+        "denetleyici"
+      ],
+      "definition": "Gelen isteği karşılayıp ilgili işi başlatan sınıf. Her şeyi kendisi yapmaya başladığında büyür ve değiştirilmesi zorlaşır."
+    },
+    {
+      "id": "stored-procedure",
+      "term": "Saklı yordam (stored procedure)",
+      "stems": [
+        "saklı yordam"
+      ],
+      "definition": "Veritabanının içinde saklanan ve orada çalışan kod. İş kuralını veritabanına bağlar; veritabanı değiştiğinde kuralın da taşınması gerekir."
+    },
+    {
+      "id": "sql",
+      "term": "SQL sorgusu",
+      "stems": [
+        "sql"
+      ],
+      "definition": "Veritabanından veri okumak ya da yazmak için gönderilen komut."
+    },
+    {
+      "id": "class",
+      "term": "Sınıf",
+      "stems": [
+        "sınıf"
+      ],
+      "definition": "Verileri ve onlarla çalışan metotları bir arada tutan kod birimi."
+    },
+    {
+      "id": "srp",
+      "term": "Tek sorumluluk ilkesi (SRP)",
+      "stems": [
+        "tek sorumluluk",
+        "değişmek için"
+      ],
+      "definition": "Bir sınıfın değişmek için yalnızca bir nedeni olmalıdır. Buradaki neden, o sınıftan değişiklik isteyen kişi ya da ekiptir; farklı ekiplerin istekleri farklı sınıflarda durmalıdır."
+    },
+    {
+      "id": "dip",
+      "term": "Bağımlılıkların tersine çevrilmesi ilkesi (DIP)",
+      "stems": [
+        "bağımlılıkların tersine",
+        "bağımlılık yönü"
+      ],
+      "definition": "Üst seviyedeki modül alt seviyedekine bağımlı olmamalı; ikisi de bir soyutlamaya bağımlı olmalıdır. Soyutlamayı, onu kullanan taraf tanımlar."
+    },
+    {
+      "id": "interface",
+      "term": "Arayüz (soyutlama)",
+      "stems": [
+        "arayüz"
+      ],
+      "definition": "Bir işin ne yaptığını söyleyen ama nasıl yapıldığını söylemeyen sözleşme. Onu kullanan kod, arkasındaki uygulamayı bilmeden çalışabilir."
+    },
+    {
+      "id": "adapter",
+      "term": "Uyarlayıcı (adapter)",
+      "stems": [
+        "uyarlayıcı"
+      ],
+      "definition": "Bir arayüzü, dışarıdaki bir sistemin (örneğin bir ödeme sağlayıcısının) kendine özgü çağrılarına çeviren sınıf. Sağlayıcı değiştiğinde yalnızca uyarlayıcı değişir."
+    },
+    {
+      "id": "sdk",
+      "term": "SDK",
+      "stems": [
+        "sdk"
+      ],
+      "definition": "Bir sağlayıcının, servisini kullanmak için sunduğu hazır kütüphane. Ona doğrudan bağlanan kod, o sağlayıcıya da bağlanmış olur."
+    },
+    {
+      "id": "test-double",
+      "term": "Taklit (test double)",
+      "stems": [
+        "takli"
+      ],
+      "definition": "Testlerde gerçek bir bileşenin yerine konan, istendiğinde başarı, ret ya da zaman aşımı canlandırabilen sahte uygulama. Testleri hızlı ve güvenli kılar."
+    },
+    {
+      "id": "module",
+      "term": "Modül",
+      "stems": [
+        "modül"
+      ],
+      "definition": "Birlikte derlenen ve birlikte değişen kodun sınırı. Modüller arasındaki bağımlılıkların yönü, neyin neyi bilmek zorunda olduğunu belirler."
+    }
+  ]
+}

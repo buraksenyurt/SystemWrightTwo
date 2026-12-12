@@ -1,0 +1,64 @@
+name: macOS
+
+# Not part of the required `ci-ok` check: hosted macOS runners have hung
+# before the first step, and a hung runner must not block a merge. Runs on
+# pull requests, after each merge to main and on demand.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+  TRUNK_VERSION: v0.22.2
+
+jobs:
+  desktop:
+    name: test and desktop (macos-latest)
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+            src-tauri -> target
+      - run: cargo test --workspace --exclude web --all-targets
+      - run: cargo test --workspace --exclude web --doc
+      # The macOS image has no ~/.cargo/bin, so Trunk gets its own folder.
+      - name: Install Trunk
+        run: |
+          bin="$RUNNER_TEMP/trunk-bin"
+          mkdir -p "$bin"
+          curl -sSfL "https://github.com/trunk-rs/trunk/releases/download/${TRUNK_VERSION}/trunk-aarch64-apple-darwin.tar.gz" \
+            | tar -xz -C "$bin" trunk
+          "$bin/trunk" --version
+          echo "$bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: crates/web/blockly-adapter/package-lock.json
+      - name: Install Blockly
+        run: npm ci
+        working-directory: crates/web/blockly-adapter
+      - name: Build the UI
+        run: trunk build --release
+        working-directory: crates/web
+      - run: cargo clippy --locked --manifest-path src-tauri/Cargo.toml --all-targets --features tauri/custom-protocol -- -D warnings
+      - run: cargo build --locked --manifest-path src-tauri/Cargo.toml --features tauri/custom-protocol

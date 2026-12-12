@@ -1,0 +1,16 @@
+{
+  "name": "spike-blockly-keyboard",
+  "private": true,
+  "description": "Spike: keyboard-only select, add, reorder and remove in Blockly. Throwaway.",
+  "type": "module",
+  "scripts": {
+    "probe": "node probe.mjs",
+    "verify": "node verify.mjs"
+  },
+  "dependencies": {
+    "blockly": "^13.5.1"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  }
+}

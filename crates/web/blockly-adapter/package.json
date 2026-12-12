@@ -1,0 +1,15 @@
+{
+  "name": "systemwright-blockly-adapter",
+  "private": true,
+  "description": "Blockly editor for System Wright II and the adapter that reports finished edits to the game core.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-reporter=spec test/*.test.mjs"
+  },
+  "dependencies": {
+    "blockly": "^13.5.1"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  }
+}

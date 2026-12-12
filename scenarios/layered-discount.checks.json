@@ -1,0 +1,110 @@
+{
+  "scenario": "layered-discount.json",
+  "solutions": [
+    {
+      "name": "Her sorumluluk kendi katmanında",
+      "design": {
+        "presentation": [
+          "read-request",
+          "format-response"
+        ],
+        "business": [
+          "check-ticket-limit",
+          "apply-student-discount"
+        ],
+        "data-access": [
+          "load-cart",
+          "save-order"
+        ]
+      },
+      "score": 60
+    },
+    {
+      "name": "Katman içinde farklı sıra",
+      "design": {
+        "presentation": [
+          "format-response",
+          "read-request"
+        ],
+        "business": [
+          "apply-student-discount",
+          "check-ticket-limit"
+        ],
+        "data-access": [
+          "save-order",
+          "load-cart"
+        ]
+      },
+      "score": 60
+    }
+  ],
+  "mistakes": [
+    {
+      "name": "Bilet sınırı sunumda",
+      "why": "Bilet sınırı bir biçim denetimi değil, iş kuralı; sunumda kalırsa her kanal kendi sınırını yazar.",
+      "design": {
+        "presentation": [
+          "read-request",
+          "check-ticket-limit",
+          "format-response"
+        ],
+        "business": [
+          "apply-student-discount"
+        ],
+        "data-access": [
+          "load-cart",
+          "save-order"
+        ]
+      },
+      "score": 35,
+      "broken": [
+        "K4"
+      ]
+    },
+    {
+      "name": "İndirim veritabanında",
+      "why": "Saklı yordamdaki indirim, veritabanı taşınırken iş kuralını da taşımayı gerektirir.",
+      "design": {
+        "presentation": [
+          "read-request",
+          "format-response"
+        ],
+        "business": [
+          "check-ticket-limit"
+        ],
+        "data-access": [
+          "load-cart",
+          "apply-student-discount",
+          "save-order"
+        ]
+      },
+      "score": 35,
+      "broken": [
+        "K3"
+      ]
+    },
+    {
+      "name": "Denetleyiciden doğrudan SQL",
+      "why": "Sunum katmanı iş katmanını atlayıp veritabanına bağlanıyor.",
+      "design": {
+        "presentation": [
+          "read-request",
+          "run-sql-in-controller",
+          "format-response"
+        ],
+        "business": [
+          "check-ticket-limit",
+          "apply-student-discount"
+        ],
+        "data-access": [
+          "load-cart",
+          "save-order"
+        ]
+      },
+      "score": 55,
+      "broken": [
+        "no-layer-skip"
+      ]
+    }
+  ]
+}

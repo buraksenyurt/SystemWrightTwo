@@ -1,0 +1,20 @@
+{
+  "format_version": 1,
+  "topics": [
+    {
+      "id": "traffic",
+      "title": "Trafik ve dayanıklılık",
+      "description": "Yoğun trafikte sistemi ayakta tutmak: kota, kimlik doğrulama ve yönlendirme."
+    },
+    {
+      "id": "async",
+      "title": "Asenkron işleme",
+      "description": "Kullanıcının beklemesi gerekmeyen işleri kuyruğa almak ve güvenle yeniden denemek."
+    },
+    {
+      "id": "design-principles",
+      "title": "Tasarım ilkeleri",
+      "description": "Sorumlulukları doğru katmana, sınıfa ve modüle yerleştirmek."
+    }
+  ]
+}

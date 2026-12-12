@@ -1,0 +1,38 @@
+{
+  "format_version": 1,
+  "id": "payment-request",
+  "title": "Ödeme isteğinin ağ geçidi zinciri",
+  "learning_goal": "Aralarında bağımlılık olmayan iki bileşenin sırasının sonucu değiştirmediğini, bağımlılık olan bileşenlerin sırasının ise değiştirdiğini ayırt edebilmek.",
+  "case_text": "Ödeme isteği ağ geçidinden geçerken kaydedilmeli, IP kotası kimlik doğrulamadan önce denetlenmeli ve yalnızca doğrulanmış istekler ödeme servisine iletilmeli. Kaydın kotadan önce ya da sonra tutulması ekip için fark etmiyor; yeter ki istek servise ulaşmadan kaydedilsin.",
+  "task": "Sabit giriş noktasından sonra çalışacak istek zincirini kur.",
+  "palette": [
+    { "id": "request-logger", "name": "Request Logger", "description": "İsteği denetim kaydına yazar.", "max_instances": 1 },
+    { "id": "ip-rate-limiter", "name": "IP Rate Limiter", "description": "İstemci IP'sine göre kotayı denetler.", "max_instances": 1 },
+    { "id": "authentication", "name": "Authentication", "description": "Kullanıcının kimliğini doğrular.", "max_instances": 1 },
+    { "id": "route-to-payment-service", "name": "Route to Payment Service", "description": "İsteği ödeme servisine iletir.", "max_instances": 1 }
+  ],
+  "zones": [ { "id": "request-chain", "name": "İstek zinciri" } ],
+  "requirements": [
+    { "id": "P1", "type": "present", "block": "request-logger", "zone": "request-chain",
+      "messages": { "satisfied": "İstek kaydını ekledin.", "pending": "İstek kaydı zincirden çıktı." },
+      "condition": "Ödeme isteği ağ geçidinden geçerken kaydedilmeli" },
+    { "id": "P2", "type": "present", "block": "ip-rate-limiter", "zone": "request-chain",
+      "messages": { "satisfied": "Kota denetimini ekledin.", "pending": "Kota denetimi zincirden çıktı." },
+      "condition": "IP kotası kimlik doğrulamadan önce denetlenmeli" },
+    { "id": "P3", "type": "present", "block": "authentication", "zone": "request-chain",
+      "messages": { "satisfied": "Kimlik denetimini ekledin.", "pending": "Kimlik denetimi zincirden çıktı." },
+      "condition": "yalnızca doğrulanmış istekler ödeme servisine iletilmeli" },
+    { "id": "P4", "type": "present", "block": "route-to-payment-service", "zone": "request-chain",
+      "messages": { "satisfied": "Yönlendirmeyi ekledin.", "pending": "Yönlendirme zincirden çıktı." },
+      "condition": "yalnızca doğrulanmış istekler ödeme servisine iletilmeli" },
+    { "id": "O1", "type": "before", "first": "ip-rate-limiter", "then": "authentication", "zone": "request-chain",
+      "messages": { "satisfied": "Kota dışı istekler kimlik hizmetine ulaşmıyor.", "pending": "Kota ile kimlik arasındaki sıra henüz değerlendirilemiyor.", "violated": "Kota dışı istekler kimlik hizmetini meşgul ediyor." },
+      "condition": "IP kotası kimlik doğrulamadan önce denetlenmeli" },
+    { "id": "O2", "type": "before", "first": "authentication", "then": "route-to-payment-service", "zone": "request-chain",
+      "messages": { "satisfied": "Servise yalnızca doğrulanmış istekler ulaşıyor.", "pending": "Kimlik ile yönlendirme arasındaki sıra henüz değerlendirilemiyor.", "violated": "Doğrulanmamış istekler ödeme servisine ulaşıyor." },
+      "condition": "yalnızca doğrulanmış istekler ödeme servisine iletilmeli" },
+    { "id": "O3", "type": "before", "first": "request-logger", "then": "route-to-payment-service", "zone": "request-chain",
+      "messages": { "satisfied": "İstek servise ulaşmadan kaydediliyor.", "pending": "Kayıt ile yönlendirme arasındaki sıra henüz değerlendirilemiyor.", "violated": "Bazı istekler kaydedilmeden servise ulaşıyor." },
+      "condition": "yeter ki istek servise ulaşmadan kaydedilsin" }
+  ]
+}
