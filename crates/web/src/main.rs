@@ -23,6 +23,7 @@ mod nav;
 mod progress;
 mod settings;
 mod storage;
+mod timer;
 mod workspace;
 
 use game_core::{Chapter, ChapterStatus, Difficulty, Glossary, SaveGame, Topic};

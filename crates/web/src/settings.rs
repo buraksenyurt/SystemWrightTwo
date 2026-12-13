@@ -1,5 +1,5 @@
 //! The settings page and the settings it edits: theme, case text
-//! size, hint highlighting, and resetting progress.
+//! size, hint highlighting, the chapter timer, and resetting progress.
 //!
 //! Settings are stored apart from the save (see [`storage`](crate::storage))
 //! and applied to the page as attributes on `<html>`: `data-theme` (absent:
@@ -10,6 +10,7 @@ use game_core::SaveGame;
 use leptos::prelude::*;
 use serde::{Deserialize, Serialize};
 
+use crate::timer::Stopwatches;
 use crate::{AppState, focus_on_load, storage};
 
 /// Colour theme.
@@ -51,6 +52,9 @@ pub struct Settings {
     pub case_size: CaseSize,
     /// Whether hints in the case text are highlighted.
     pub hints: bool,
+    /// Whether the chapter header shows the elapsed time. Hidden, it still
+    /// counts, so turning it back on shows the real time.
+    pub timer: bool,
 }
 
 impl Default for Settings {
@@ -59,6 +63,7 @@ impl Default for Settings {
             theme: Theme::System,
             case_size: CaseSize::Normal,
             hints: true,
+            timer: true,
         }
     }
 }
@@ -165,13 +170,14 @@ pub fn SettingsPage() -> impl IntoView {
     let reset = move |_| {
         let confirmed = window()
             .confirm_with_message(
-                "Bütün bölümlerdeki ilerlemen silinsin mi? Tamamlanan bölümler, en iyi puanlar \
-                 ve yarım kalan tasarımlar silinir; bu geri alınamaz. Ayarlar korunur.",
+                "Bütün bölümlerdeki ilerlemen silinsin mi? Tamamlanan bölümler, en iyi puanlar, \
+                 yarım kalan tasarımlar ve süreler silinir; bu geri alınamaz. Ayarlar korunur.",
             )
             .unwrap_or(false);
         if confirmed {
             state.save.set(SaveGame::default());
             state.save.with_untracked(storage::store);
+            storage::store_timers(&Stopwatches::default());
             reset_done.set(true);
         }
     };
@@ -211,10 +217,28 @@ pub fn SettingsPage() -> impl IntoView {
                 </p>
             </fieldset>
 
+            <fieldset class="setting">
+                <legend>"Süre"</legend>
+                <label class="choice">
+                    <input
+                        type="checkbox"
+                        data-testid="setting-timer"
+                        prop:checked=move || settings.with(|s| s.timer)
+                        on:change=move |event| settings.update(|s| s.timer = event_target_checked(&event))
+                    />
+                    "Bölüm ekranında geçen süreyi göster"
+                </label>
+                <p class="setting-help">
+                    "Kapalıyken süre başlıkta görünmez ama sayılmaya devam eder; "
+                    "bölüm özetinde yine yazar."
+                </p>
+            </fieldset>
+
             <fieldset class="setting danger">
                 <legend>"İlerleme"</legend>
                 <p class="setting-help">
-                    "Bütün bölümlerdeki tamamlanma, en iyi puan ve yarım kalan tasarımları siler."
+                    "Bütün bölümlerdeki tamamlanma, en iyi puan, yarım kalan tasarımları ve "
+                    "süreleri siler."
                 </p>
                 <button type="button" class="danger" data-testid="reset-progress" on:click=reset>
                     "İlerlemeyi sıfırla"

@@ -592,6 +592,13 @@ button.primary {
   color: var(--muted);
 }
 
+/* Fixed-width digits, so the header does not shift every second. */
+.timer {
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .max-score {
   font-weight: 400;
   color: var(--muted);

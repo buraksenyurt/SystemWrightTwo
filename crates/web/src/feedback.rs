@@ -9,6 +9,8 @@
 use game_core::{Move, MoveOutcome, RestrictionKind, RuleChange, RuleState, Session};
 use leptos::prelude::*;
 
+use crate::timer;
+
 /// One move of the attempt and its result.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PlayedMove {
@@ -279,16 +281,20 @@ fn summary_rows(session: &Session) -> Vec<SummaryRow> {
     requirements.chain(restrictions).collect()
 }
 
-fn summary_view(session: &Session, moves: usize) -> impl IntoView + use<> {
+/// `time` is the attempt's elapsed seconds, `None` when it was not fully
+/// measured. A robot solution never shows one: its time does not count.
+fn summary_view(session: &Session, moves: usize, time: Option<u64>) -> impl IntoView + use<> {
     let rows = summary_rows(session);
+    let assisted = session.assisted();
     view! {
         <section class="summary" data-testid="summary" aria-labelledby="summary-heading">
             <h3 id="summary-heading">"Bölüm özeti"</h3>
             <p class="summary-result">
-                {if session.assisted() {
+                {if assisted {
                     format!(
                         "Robot vakayı {moves} hamlede, {} puanla çözdü ({}. deneme). Bu deneme \
-                         tamamlanmış sayılmaz; aşağıda her kararın vakadaki dayanağını görebilirsin.",
+                         tamamlanmış sayılmaz ve süresi geçerli sayılmaz; aşağıda her kararın \
+                         vakadaki dayanağını görebilirsin.",
                         session.score(),
                         session.attempt(),
                     )
@@ -299,6 +305,16 @@ fn summary_view(session: &Session, moves: usize) -> impl IntoView + use<> {
                         session.attempt(),
                     )
                 }}
+                {time
+                    .filter(|_| !assisted)
+                    .map(|secs| {
+                        view! {
+                            " "
+                            <span data-testid="summary-time">
+                                {format!("Süre: {}.", timer::clock(secs))}
+                            </span>
+                        }
+                    })}
             </p>
             <table class="summary-table">
                 <thead>
@@ -335,6 +351,8 @@ pub fn FeedbackPanel(
     session: RwSignal<Session>,
     played: RwSignal<Vec<PlayedMove>>,
     notice: RwSignal<Option<Notice>>,
+    /// The attempt's elapsed seconds for the summary; `None` when unknown.
+    time: Signal<Option<u64>>,
 ) -> impl IntoView {
     let views = move || {
         let played = played.get();
@@ -360,7 +378,8 @@ pub fn FeedbackPanel(
                     .with(|s| s.evaluation().is_complete())
                     .then(|| {
                         let moves = played.with(Vec::len);
-                        session.with(|s| summary_view(s, moves))
+                        let time = time.get();
+                        session.with(|s| summary_view(s, moves, time))
                     })
             }}
             // Announces the latest move to screen readers as it changes.
