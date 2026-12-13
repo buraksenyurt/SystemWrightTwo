@@ -1,0 +1,132 @@
+{
+  "format_version": 1,
+  "id": "partition-stock",
+  "title": "Ağ bölünmesinde stok tutarlılığı",
+  "learning_goal": "Ağ bölünmesi sırasında bir sistemin her veri için tutarlılık ile erişilebilirlik arasında seçim yapmak zorunda olduğunu (CAP); çift satışa yol açabilecek stok verisinin çoğunluk onayıyla yazılması ve çoğunluğa ulaşılamayınca isteğin reddedilmesi gerektiğini; yorum ve gezinme geçmişi gibi geç tutarlı olabilecek verinin yerel kopyaya yazılıp arka planda eşitlenebileceğini ve \"son yazan kazanır\" kuralının neden kayıt kaybettirdiğini açıklayabilmek.",
+  "case_text": "Yelken Market ev eşyası satan bir çevrimiçi mağaza. Site iki veri merkezinde çalışıyor: Türkiye'deki müşterilere İstanbul, Avrupa'dakilere Frankfurt yanıt veriyor. Her merkez verinin kendi **kopyasını** tutuyor ve kopyalar aradaki bağlantı üzerinden sürekli eşitleniyor. Stok kayıtlarının bir kopyası da Amsterdam'daki küçük bir üçüncü merkezde duruyor; şimdiye kadar yalnızca yedek olarak kullanıldı.\n\nGeçen yılki indirim kampanyasında İstanbul ile Frankfurt arasındaki bağlantı on iki dakika koptu. Bu bir **ağ bölünmesiydi**: iki merkez de çalışıyordu, ama birbirinden haber alamıyordu. İkisi de sipariş almayı sürdürdü. Kampanyanın en çok satan ürünü olan kahve makinesinden son kırk adet kalmıştı; bölünme boyunca İstanbul otuz bir, Frankfurt otuz yedi adet sattı. Bağlantı geri geldiğinde depoda olmayan yirmi sekiz makine için sipariş alındığı anlaşıldı. Ekip bu siparişleri iptal edip müşterilere özür e-postası gönderdi; bazı müşteriler bir daha alışveriş yapmadı.\n\nAynı on iki dakikada ürün yorumları ve \"son bakılan ürünler\" listesi de iki merkezde ayrı ayrı yazılmaya devam etti. Bağlantı dönünce kopyalar birleşti. İstanbul'da yazılan birkaç yorum Frankfurt'ta birkaç dakika geç göründü; destek ekibine bu konuda tek bir şikâyet gelmedi.\n\nMimar Defne toplantıyı **CAP teoremiyle** açtı: \"Bölünmeyi önleyemeyiz. Bölünme sürerken bir veri ya tutarlı kalır ya erişilebilir; ikisi birden olmaz. Seçimi her veri için ayrı yapacağız.\"\n\nStok için seçim kolaydı: çift satış, kampanyanın en pahalı hatasıydı. Stok düşme, üç kopyanın ==en az ikisi onaylamadan== tamamlanmayacak. Bu **çoğunluk onayı** sayesinde bölünmede iki taraf aynı anda satış yapamaz; Amsterdam'la konuşabilen taraf çoğunluğu bulur, diğeri bulamaz. Stok kopyaları ==yazma anında== eşitlenecek; arka planda eşitlenmeyi bekleyen bir stok kaydı olmayacak. Çoğunluğu bulamayan taraf ne yapacak? Defne'nin cevabı netti: Çoğunluğa ulaşılamadığında sipariş beklemeye alınmayacak, ==hemen reddedilecek== ve müşteriye \"şu an tamamlanamıyor\" denecek. Satış ekibinden Elif itiraz edince Defne ekledi: \"Reddedilen sipariş can sıkar, iptal edilen sipariş güven kaybettirir.\"\n\nYorumlar ve gezinme geçmişinde öncelik tersine dönüyor. Yorum yazan ya da ürünlere göz atan müşteri bölünme yüzünden hata görmemeli. Yorumlar ve gezinme geçmişi her bölgede o bölgenin ==kendi kopyasına yazılacak== ve müşteri beklemeden yanıt alacak. Bu kopyalar ==arka planda eşitlenecek==; bağlantı koptuğunda biriken değişiklikler bağlantı dönünce aktarılacak. Defne buna **nihai tutarlılık** dedi: kopyalar bir süre farklı olabilir, ama sonunda aynı hale gelir.\n\nAltyapı ekibinden Kerem, eşitlemedeki çakışmalar için **son yazan kazanır** kuralını önerdi: aynı kayıt iki bölgede değiştiyse saati yeni olan tutulur. Defne bir örnekle karşı çıktı: İstanbul ve Frankfurt aynı ürünün stoğunu kırktan otuz dokuza düşürdüyse kural iki satıştan birini yok sayar. Gezinme geçmişinde de bir bölgede bakılan ürünler kaybolur. Eşitleme sırasında hiçbir kayıt ==sessizce silinmeyecek==.\n\nKerem'in ikinci önerisi her okumayı İstanbul'daki lider kopyadan yapmaktı. Ölçümler Frankfurt'tan İstanbul'a her gidişin otuz milisaniye sürdüğünü gösterdi; bir ürün sayfası ise kırktan fazla okuma yapıyor. Bölünmede Frankfurt'taki müşteriler hiçbir sayfayı açamazdı. Ürün sayfasındaki \"stokta var\" bilgisi yaklaşık olabilir; kesin karar sipariş anında, stok düşülürken veriliyor. Okumalar ==her zaman bölgenin kendi kopyasından== yapılacak.\n\nEkip yeni düzeni kampanyadan önce bir tatbikatla deneyecek: bağlantı bilerek kesilecek ve iki merkezin davranışı izlenecek. İki veri işlemi tasarımda hazır; eksik olan, bileşenlerin doğru işleme yerleştirilmesi.",
+  "task": "Her bileşeni ait olduğu veri işlemine yerleştir. Bir işlemin içindeki sıra önemli değil. Her bileşenden en fazla bir örnek kullan.",
+  "topic": "distributed",
+  "difficulty": "intermediate",
+  "palette": [
+    {
+      "id": "quorum-write",
+      "name": "Quorum Write",
+      "description": "Yazmayı, kopyaların çoğunluğu onaylayınca tamamlar.",
+      "max_instances": 1
+    },
+    {
+      "id": "local-replica-write",
+      "name": "Local Replica Write",
+      "description": "Yazmayı bölgenin kendi kopyasına yapar, beklemeden yanıt verir.",
+      "max_instances": 1
+    },
+    {
+      "id": "reject-on-partition",
+      "name": "Reject On Partition",
+      "description": "Çoğunluğa ulaşılamazsa isteği hemen reddeder.",
+      "max_instances": 1
+    },
+    {
+      "id": "async-replication",
+      "name": "Async Replication",
+      "description": "Değişiklikleri arka planda diğer kopyalara taşır; bağlantı dönünce eksikleri tamamlar.",
+      "max_instances": 1
+    },
+    {
+      "id": "last-write-wins",
+      "name": "Last Write Wins",
+      "description": "Çakışan iki değişiklikten saati yeni olanı tutar, diğerini atar.",
+      "max_instances": 1
+    },
+    {
+      "id": "read-from-leader",
+      "name": "Read From Leader",
+      "description": "Her okumayı İstanbul'daki lider kopyadan yapar.",
+      "max_instances": 1
+    }
+  ],
+  "zones": [
+    {
+      "id": "stock-write",
+      "name": "Stok düşme",
+      "description": "Veri işlemi"
+    },
+    {
+      "id": "browsing-data",
+      "name": "Yorumlar ve gezinme geçmişi",
+      "description": "Veri işlemi"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "K1",
+      "type": "placed_in",
+      "block": "quorum-write",
+      "zone": "stock-write",
+      "messages": {
+        "satisfied": "Stok düşme artık çoğunluk onayı bekliyor; bölünmede iki taraf aynı anda satış yapamaz.",
+        "pending": "Çoğunluk onayı tasarımdan çıktı.",
+        "violated": "Çoğunluk onayı stok düşmenin dışında; stok yine her kopyada ayrı ayrı düşülebilir ve çift satış geri gelir."
+      },
+      "condition": "Stok düşme, üç kopyanın en az ikisi onaylamadan tamamlanmayacak."
+    },
+    {
+      "id": "K2",
+      "type": "placed_in",
+      "block": "reject-on-partition",
+      "zone": "stock-write",
+      "messages": {
+        "satisfied": "Çoğunluğu bulamayan taraf siparişi hemen reddediyor; satılamayacak ürün satılmıyor.",
+        "pending": "Bölünmede reddetme tasarımdan çıktı.",
+        "violated": "Yorumlar ve gezinme geçmişi bölünmede reddedilmemeli; vaka orada erişilebilirlik istiyor, reddetmek gereksiz bir kesinti yaratır."
+      },
+      "condition": "Çoğunluğa ulaşılamadığında sipariş beklemeye alınmayacak, hemen reddedilecek ve müşteriye \"şu an tamamlanamıyor\" denecek."
+    },
+    {
+      "id": "K3",
+      "type": "placed_in",
+      "block": "local-replica-write",
+      "zone": "browsing-data",
+      "messages": {
+        "satisfied": "Yorumlar ve gezinme geçmişi bölgenin kendi kopyasına yazılıyor; bölünmede de müşteri hata görmüyor.",
+        "pending": "Yerel kopyaya yazma tasarımdan çıktı.",
+        "violated": "Stok yerel kopyaya yazılırsa bölünmede iki taraf aynı son ürünleri satar; geçen yılki çift satış yeniden yaşanır."
+      },
+      "condition": "Yorumlar ve gezinme geçmişi her bölgede o bölgenin kendi kopyasına yazılacak ve müşteri beklemeden yanıt alacak."
+    },
+    {
+      "id": "K4",
+      "type": "placed_in",
+      "block": "async-replication",
+      "zone": "browsing-data",
+      "messages": {
+        "satisfied": "Yorumlar ve gezinme geçmişi arka planda eşitleniyor; bağlantı dönünce kopyalar aynı hale geliyor.",
+        "pending": "Arka plan eşitlemesi tasarımdan çıktı.",
+        "violated": "Stok kopyaları yazma anında eşitlenmeli; arka planda eşitlenmeyi bekleyen bir stok kaydı, bölünmede başka bir kopyada eski stokla satış yapılmasına yol açar."
+      },
+      "condition": "Bu kopyalar arka planda eşitlenecek; bağlantı koptuğunda biriken değişiklikler bağlantı dönünce aktarılacak."
+    }
+  ],
+  "restrictions": [
+    {
+      "id": "no-last-write-wins",
+      "type": "forbidden",
+      "block": "last-write-wins",
+      "messages": {
+        "violated": "\"Son yazan kazanır\" çakışan iki değişiklikten birini sessizce atıyor: stokta bir satış, gezinme geçmişinde bakılan ürünler kayboluyor.",
+        "resolved": "\"Son yazan kazanır\" kuralını kaldırarak ihlali giderdin; eşitlemede hiçbir kayıt kaybolmuyor."
+      },
+      "condition": "Eşitleme sırasında hiçbir kayıt sessizce silinmeyecek."
+    },
+    {
+      "id": "no-leader-read",
+      "type": "forbidden",
+      "block": "read-from-leader",
+      "messages": {
+        "violated": "Okumaları İstanbul'daki lider kopyadan yapmak her sayfayı yavaşlatıyor; bölünmede Frankfurt'taki müşteriler hiçbir sayfayı açamıyor.",
+        "resolved": "Lider kopyadan okumayı kaldırarak ihlali giderdin; her bölge kendi kopyasından okuyor."
+      },
+      "condition": "Okumalar her zaman bölgenin kendi kopyasından yapılacak."
+    }
+  ]
+}

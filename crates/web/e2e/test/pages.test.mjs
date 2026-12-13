@@ -79,15 +79,15 @@ test('the about page shows the version', async () => {
 
 test('the progress page follows the save and opens chapters', async () => {
   await open('nav-progress', 'progress');
-  assert.match(await text('[data-testid=progress-total]'), /0 \/ 5$/);
-  assert.equal((await all('[data-testid=progress-topic]')).length, 3);
-  assert.deepEqual(await all('[data-testid=progress-status]'), Array(5).fill('Başlanmadı'));
+  assert.match(await text('[data-testid=progress-total]'), /0 \/ 6$/);
+  assert.equal((await all('[data-testid=progress-topic]')).length, 4);
+  assert.deepEqual(await all('[data-testid=progress-status]'), Array(6).fill('Başlanmadı'));
 
   await page.click('[data-testid=progress-table] tr[data-index="0"] button');
   await page.waitForSelector('.blocklySvg');
   for (const block of [RL, AUTH, ROUTE]) await mouse.append(page, block);
   await open('nav-progress', 'progress');
-  assert.match(await text('[data-testid=progress-total]'), /1 \/ 5$/);
+  assert.match(await text('[data-testid=progress-total]'), /1 \/ 6$/);
   assert.match(await text('[data-testid=progress-topic]'), /^Trafik ve dayanıklılık\s*1 \/ 1$/);
   assert.equal(await text('[data-testid=progress-table] tr[data-index="0"] [data-testid=progress-best]'), '50 / 50');
   assert.match(await text('[data-testid=progress-points]'), /^En iyi puanların toplamı: 50 \/ \d+$/);

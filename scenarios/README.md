@@ -83,3 +83,4 @@ Bir kalın terimle birkaç giriş eşleşirse terimde en önce geçen kök, eşi
 | `layered-discount.json` | Öğrenci indirimi ve katmanlar (katmanlı mimari). Yazar notları: `docs/cases/layered-discount.md`. |
 | `invoice-single-responsibility.json` | Fatura sınıfını bölmek (tek sorumluluk ilkesi). Yazar notları: `docs/cases/invoice-single-responsibility.md`. |
 | `payment-dependency-inversion.json` | Ödeme sağlayıcısını değiştirmek (bağımlılıkların tersine çevrilmesi). Yazar notları: `docs/cases/payment-dependency-inversion.md`. |
+| `partition-stock.json` | Ağ bölünmesinde stok tutarlılığı (CAP teoremi, çoğunluk onayı, nihai tutarlılık). Yazar notları: `docs/cases/partition-stock.md`. |
