@@ -2,6 +2,17 @@
 
 Projenin amacı ve gereksinimleri [PROJECT_OVERVIEW.md](../PROJECT_OVERVIEW.md) dosyasındadır. Bu dosya neyin hazır olduğunu, açık işleri ve alınan kararları tutar. İşler GitHub issue'ları ve etiketlerle izlenir.
 
+## v1.1.0'da neler var
+
+**İçerik (`scenarios`)**
+
+- Dördüncü konu: dağıtık sistemler. İlk bölümü "Ağ bölünmesinde stok tutarlılığı" (orta zorluk), CAP teoremini ağ bölünmesi örneğiyle anlatır. Oyuncu, stok düşme işlemi için tutarlılığı seçer (çoğunluk onayıyla yazma, bölünmede isteği reddetme). Yorumlar ve gezinme geçmişi içinse erişilebilirliği seçer (yerel kopyaya yazma, asenkron çoğaltma). Böylece kütüphanede dört konuda altı bölüm olur.
+- Sözlüğe altı yeni terim: kopya (replica), ağ bölünmesi, CAP teoremi, çoğunluk onayı (quorum), nihai tutarlılık ve son yazan kazanır.
+
+**Arayüz (`crates/web`)**
+
+- Bölüm ekranında süre sayacı. Puanı etkilemez. Bölüm ekrandayken, vaka çözülmemişken ve robot oynamamışken sayar. Geri alma süreyi korur, yeniden başlatma sıfırlar. Bölüm özetinde süre gösterilir; robotun çözdüğü denemelerde süre sayılmaz. Sayaç Ayarlar'dan gizlenebilir.
+
 ## v1.0.0'da neler var
 
 **Oyun çekirdeği (`crates/game-core`)**
