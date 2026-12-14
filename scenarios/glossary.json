@@ -221,6 +221,54 @@
         "modül"
       ],
       "definition": "Birlikte derlenen ve birlikte değişen kodun sınırı. Modüller arasındaki bağımlılıkların yönü, neyin neyi bilmek zorunda olduğunu belirler."
+    },
+    {
+      "id": "replica",
+      "term": "Kopya (replica)",
+      "stems": [
+        "kopya"
+      ],
+      "definition": "Aynı verinin başka bir sunucuda ya da veri merkezinde tutulan eşi. Kopyalar okumaları kullanıcıya yaklaştırır ve bir sunucu çökünce verinin kaybolmasını önler; ama birbirleriyle eşitlenmeleri gerekir."
+    },
+    {
+      "id": "network-partition",
+      "term": "Ağ bölünmesi (network partition)",
+      "stems": [
+        "ağ bölünme"
+      ],
+      "definition": "Dağıtık bir sistemin parçalarının çalışmayı sürdürdüğü, ama aralarındaki bağlantının koptuğu durum. Her parça yalnızca kendi tarafını görür ve diğer taraftaki değişikliklerden habersiz kalır."
+    },
+    {
+      "id": "cap-theorem",
+      "term": "CAP teoremi",
+      "stems": [
+        "cap teorem"
+      ],
+      "definition": "Ağ bölünmesi sırasında dağıtık bir sistemin, her isteğe güncel veriyle yanıt vermek (tutarlılık, consistency) ile her isteğe yanıt vermek (erişilebilirlik, availability) arasında seçim yapmak zorunda olduğunu söyler. Bölünme yokken ikisi birlikte sağlanabilir."
+    },
+    {
+      "id": "quorum",
+      "term": "Çoğunluk onayı (quorum)",
+      "stems": [
+        "çoğunluk onay"
+      ],
+      "definition": "Bir işlemin, kopyaların yarısından fazlası onayladığında tamamlanmış sayılması. Aynı anda iki ayrı çoğunluk oluşamadığı için birbirinden habersiz iki taraf aynı kaydı birlikte değiştiremez."
+    },
+    {
+      "id": "eventual-consistency",
+      "term": "Nihai tutarlılık (eventual consistency)",
+      "stems": [
+        "nihai tutarlı"
+      ],
+      "definition": "Kopyaların bir süre birbirinden farklı olabileceğini, yeni değişiklik gelmezse sonunda aynı hale geleceklerini kabul eden tutarlılık modeli. Yazmalar diğer kopyalar beklenmeden yanıtlanır."
+    },
+    {
+      "id": "last-write-wins",
+      "term": "Son yazan kazanır (last write wins)",
+      "stems": [
+        "son yazan kazan"
+      ],
+      "definition": "Aynı kaydın iki kopyada farklı değiştiği çakışmalarda zaman damgası yeni olan değişikliği tutup diğerini atan birleştirme kuralı. Basittir, ama atılan değişiklik sessizce kaybolur."
     }
   ]
 }

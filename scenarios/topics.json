@@ -15,6 +15,11 @@
       "id": "design-principles",
       "title": "Tasarım ilkeleri",
       "description": "Sorumlulukları doğru katmana, sınıfa ve modüle yerleştirmek."
+    },
+    {
+      "id": "distributed",
+      "title": "Dağıtık sistemler",
+      "description": "Birden fazla bölgede çalışan sistemde, bağlantı koptuğunda tutarlılık ile erişilebilirlik arasında seçim yapmak."
     }
   ]
 }

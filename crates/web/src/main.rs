@@ -47,6 +47,7 @@ const CHAPTERS: &[&str] = &[
     include_str!("../../../scenarios/layered-discount.json"),
     include_str!("../../../scenarios/invoice-single-responsibility.json"),
     include_str!("../../../scenarios/payment-dependency-inversion.json"),
+    include_str!("../../../scenarios/partition-stock.json"),
 ];
 
 /// The library's topic groups, in order.

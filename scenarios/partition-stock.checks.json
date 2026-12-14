@@ -1,0 +1,126 @@
+{
+  "scenario": "partition-stock.json",
+  "solutions": [
+    {
+      "name": "Stokta tutarlılık, yorumlarda erişilebilirlik",
+      "design": {
+        "stock-write": [
+          "quorum-write",
+          "reject-on-partition"
+        ],
+        "browsing-data": [
+          "local-replica-write",
+          "async-replication"
+        ]
+      },
+      "score": 40
+    },
+    {
+      "name": "İşlem içinde farklı sıra",
+      "design": {
+        "stock-write": [
+          "reject-on-partition",
+          "quorum-write"
+        ],
+        "browsing-data": [
+          "async-replication",
+          "local-replica-write"
+        ]
+      },
+      "score": 40
+    }
+  ],
+  "mistakes": [
+    {
+      "name": "Stok yerel kopyaya yazılıyor",
+      "why": "Bölünmede iki merkez de kendi kopyasındaki stoğu düşer; aynı son ürünler iki kez satılır.",
+      "design": {
+        "stock-write": [
+          "local-replica-write",
+          "reject-on-partition"
+        ],
+        "browsing-data": [
+          "async-replication"
+        ]
+      },
+      "score": 5,
+      "broken": [
+        "K3"
+      ]
+    },
+    {
+      "name": "Yorumlar bölünmede reddediliyor",
+      "why": "Yorumlar ve gezinme geçmişi kısa süreli farkı kaldırır; bölünmede reddetmek, vakanın istemediği bir kesinti yaratır.",
+      "design": {
+        "stock-write": [
+          "quorum-write"
+        ],
+        "browsing-data": [
+          "local-replica-write",
+          "async-replication",
+          "reject-on-partition"
+        ]
+      },
+      "score": 15,
+      "broken": [
+        "K2"
+      ]
+    },
+    {
+      "name": "Stok arka planda eşitleniyor",
+      "why": "Stok kopyaları yazma anında eşitlenmeli; arka plan eşitlemesi bölünmede eski stokla satışa kapı açar.",
+      "design": {
+        "stock-write": [
+          "quorum-write",
+          "reject-on-partition",
+          "async-replication"
+        ],
+        "browsing-data": [
+          "local-replica-write"
+        ]
+      },
+      "score": 15,
+      "broken": [
+        "K4"
+      ]
+    },
+    {
+      "name": "Çakışmalarda son yazan kazanır",
+      "why": "İki bölgede düşülen stoktan biri yok sayılır; eşitlemede kayıtlar sessizce silinir.",
+      "design": {
+        "stock-write": [
+          "quorum-write",
+          "reject-on-partition",
+          "last-write-wins"
+        ],
+        "browsing-data": [
+          "local-replica-write",
+          "async-replication"
+        ]
+      },
+      "score": 35,
+      "broken": [
+        "no-last-write-wins"
+      ]
+    },
+    {
+      "name": "Okumalar lider kopyadan",
+      "why": "Her okuma diğer bölgeye gidiyor; bölünmede Frankfurt'taki müşteriler sayfa açamıyor.",
+      "design": {
+        "stock-write": [
+          "quorum-write",
+          "reject-on-partition"
+        ],
+        "browsing-data": [
+          "read-from-leader",
+          "local-replica-write",
+          "async-replication"
+        ]
+      },
+      "score": 35,
+      "broken": [
+        "no-leader-read"
+      ]
+    }
+  ]
+}

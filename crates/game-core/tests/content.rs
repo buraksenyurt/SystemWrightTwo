@@ -41,6 +41,11 @@ const SCENARIOS: &[(&str, &str, &str)] = &[
         include_str!("../../../scenarios/payment-dependency-inversion.json"),
         include_str!("../../../scenarios/payment-dependency-inversion.checks.json"),
     ),
+    (
+        "partition-stock.json",
+        include_str!("../../../scenarios/partition-stock.json"),
+        include_str!("../../../scenarios/partition-stock.checks.json"),
+    ),
 ];
 
 /// The library's topics; every scenario belongs to one of them.

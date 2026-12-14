@@ -50,7 +50,7 @@ async function openLibrary() {
 
 test('a new player starts from the home screen with the first chapter', async () => {
   assert.equal(await text('[data-testid=continue]'), 'İlk bölümle başla');
-  assert.equal(await text('[data-testid=home-library] .menu-text'), '5 bölüm · 0 tamamlandı');
+  assert.equal(await text('[data-testid=home-library] .menu-text'), '6 bölüm · 0 tamamlandı');
   await enterChapter(page);
   assert.equal(await text('[data-testid=chapter-title]'), 'Bilet satışında açılış trafiği');
 });
@@ -69,11 +69,11 @@ test('the top bar leads home, and "Devam et" returns to the chapter played last'
 
 test('the library groups chapters by topic in topic order', async () => {
   await openLibrary();
-  assert.deepEqual(await topics(), [['traffic', 1], ['async', 1], ['design-principles', 3]]);
-  assert.equal(await text('[data-testid=library-count]'), '5 / 5 bölüm');
+  assert.deepEqual(await topics(), [['traffic', 1], ['async', 1], ['design-principles', 3], ['distributed', 1]]);
+  assert.equal(await text('[data-testid=library-count]'), '6 / 6 bölüm');
   assert.deepEqual(
     await page.$$eval('[data-testid=chapter-difficulty]', (nodes) => nodes.map((node) => node.textContent)),
-    ['Giriş', 'Orta', 'Giriş', 'Giriş', 'Orta'],
+    ['Giriş', 'Orta', 'Giriş', 'Giriş', 'Orta', 'Orta'],
   );
 });
 
@@ -81,7 +81,7 @@ test('search ignores case and Turkish letters', async () => {
   await openLibrary();
   await page.fill('[data-testid=library-search]', 'OGRENCI');
   assert.deepEqual(await cards(), ['layered-discount']);
-  assert.equal(await text('[data-testid=library-count]'), '1 / 5 bölüm');
+  assert.equal(await text('[data-testid=library-count]'), '1 / 6 bölüm');
   await page.fill('[data-testid=library-search]', 'bağımlılık');
   assert.deepEqual(await cards(), ['payment-dependency-inversion']);
 });
@@ -98,7 +98,7 @@ test('status and difficulty filters combine with the search', async () => {
   assert.deepEqual(await cards(), ['ticket-launch']);
   await page.selectOption('[data-testid=library-status]', 'not-started');
   await page.selectOption('[data-testid=library-difficulty]', 'intermediate');
-  assert.deepEqual(await cards(), ['order-confirmation', 'payment-dependency-inversion']);
+  assert.deepEqual(await cards(), ['order-confirmation', 'payment-dependency-inversion', 'partition-stock']);
   await page.fill('[data-testid=library-search]', 'sipariş');
   assert.deepEqual(await cards(), ['order-confirmation']);
 });
@@ -118,7 +118,7 @@ test('no match offers to clear the filters, which are kept across a chapter', as
 
   await page.selectOption('[data-testid=library-difficulty]', 'advanced');
   await page.click('[data-testid=library-empty] button');
-  assert.equal((await cards()).length, 5);
+  assert.equal((await cards()).length, 6);
 });
 
 test('the library works with the keyboard', async () => {
